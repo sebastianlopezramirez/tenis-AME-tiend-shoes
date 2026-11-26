@@ -1,0 +1,69 @@
+---
+tipo: tareas
+spec: "001"
+estado: aprobado
+creado: 2026-11-25
+aprobado: 2026-11-25
+---
+# Tareas — Spec 001 · Importador de Vendty
+Regla: una tarea cada vez · tests primero · mostrar la salida y PARAR. Cada tarea < 30 min.
+Comandos dentro de `bagisto-prueba/prueba-bagisto`. Tests: `php artisan test --testsuite=Ame` · Lint: `php vendor\bin\pint --test packages\Ame`.
+
+## Bloque A · Base para trabajar seguro
+- [x] **T01 · Base de pruebas** ✅ 2026-11-25 (201 migraciones Ran, 0 Pending; locale es, moneda COP, 0 productos; desarrollo intacto: 7 productos, 1 pedido) — Crear la base `prueba_bagisto_test` en MySQL y `.env.testing` apuntando a ella; migrar y sembrar Bagisto ahí. (Plan: Pruebas)
+  Hecho cuando: `php artisan migrate:status --env=testing` muestra todas las migraciones en *Ran* y la base de desarrollo no cambió.
+- [x] **T02 · Paquete vacío** ✅ 2026-11-25 (autoload psr-4 + tests registrados; provider cargado = SI; `about` exit 0; pint PASS) — `packages/Ame/VendtyImport` con su ServiceProvider; registrar en `composer.json` (psr-4) y `bootstrap/providers.php`; `composer dump-autoload`. (D1)
+  Hecho cuando: `php artisan about` arranca sin error y el provider aparece cargado.
+- [x] **T03 · Suite Ame** ✅ 2026-11-25 (rojo "No tests found" → verde 2 passed, 3 assertions; pint PASS) — Agregar testsuite `Ame` en `phpunit.xml` (`packages/Ame/*/tests`) + un test de humo que verifique que usa `prueba_bagisto_test`. (Principio 4)
+  Hecho cuando: `php artisan test --testsuite=Ame` → 1 passed.
+- [x] **T04 · Excel mini** ✅ 2026-11-25 (17 filas: 9 importar · 3 ignorar · 5 rechazar → 8 productos / 9 variantes; generado por `build-vendty-mini.php` desde `vendty-mini-rows.php`; suite Ame 4 passed) — `tests/fixtures/vendty-mini.xlsx` (~15 filas): talla con coma, NKE, sin marca, código repetido, UNISEX, color nuevo, ROPA, unidades 0, mismo modelo hombre/mujer, columna `Precio Compra`. (Plan: Pruebas)
+  Hecho cuando: el archivo abre y cada caso está anotado en un comentario del test que lo usará.
+
+## Bloque B · Leer y limpiar (sin base de datos)
+- [x] **T05 · Parser de fila** ✅ 2026-11-25 (rojo clase inexistente → verde; suite Ame 15 passed / 33 assertions; Excel real: 572 importables, 2.881 unidades, tallas 5.5–11 sin US 5, 2 sin talla) — Test primero. Partir `Producto` por `/`: modelo, marca, género, talla (`8,5 HOMBRE` → `8.5`), color; filtrar TENIS con unidades > 0; descartar `Precio Compra`. (RF-01, D3, D4)
+  Hecho cuando: tests unitarios del parser en verde.
+- [x] **T06 · Diccionario** ✅ 2026-11-25 (rojo BindingResolution → verde; suite Ame 26 passed / 44 assertions; pint PASS) — Test primero. `config/ame-vendty.php` con marcas y colores; normalizar mayúsculas y tildes. (RF-06, D5)
+  Hecho cuando: NKE→NIKE, REEBOOK→REEBOK, OFF→OFF WHITE, LV→LOUIS VUITTON y "Café"/"CAFE" quedan iguales; tests en verde.
+- [x] **T07 · Color principal y nombre** ✅ 2026-11-26 (rojo → 1 fallo "Dn" → regla de códigos de 1–2 letras → verde; suite Ame 37 passed / 66 assertions; Excel real: 231 nombres únicos; diccionario plata→plateado) — Test primero. Primera palabra que coincida con una opción; si ninguna, marcar "color nuevo". Nombre `Modelo Color – Género` en formato título y su `url_key`. (RF-08, RF-12, D6)
+  Hecho cuando: "beige gris negro" → beige; "iris" → nuevo; nombre y slug del ejemplo de la spec correctos.
+- [x] **T08 · Agrupar y rechazar** ✅ 2026-11-26 (rojo → verde al primer intento; suite Ame 42 passed / 83 assertions; Excel real con opciones reales: 229 productos, 570 variantes, 1.410 unidades, 2 rechazadas (lotes outlet sin talla), 6 marcas nuevas, 0 colores nuevos, 0,13 s) — Test primero. Agrupar por modelo + color + género; rechazar sin marca, talla, género o color, y códigos repetidos en el mismo archivo, con fila y motivo. (RF-07, RF-09)
+  Hecho cuando: con el Excel mini salen los grupos y rechazos esperados.
+
+## Bloque C · Esquema y configuración
+- [x] **T09 · Tabla de importaciones** ✅ 2026-11-26 (rojo → migrate / rollback / migrate en testing OK → verde; suite Ame 45 passed / 87 assertions; en desarrollo queda Pending hasta la T20) — Test primero. Migración `ame_vendty_imports` (fuente única, archivo, hash, filas, unidades, fecha). (RF-04, D9)
+  Hecho cuando: migra y revierte (`migrate` / `migrate:rollback`) en la base de pruebas; test en verde.
+- [x] **T10 · Peso no obligatorio** ✅ 2026-11-26 (rojo 1≠0 → verde; migrate/rollback/migrate OK, rollback deja 1; solo toca `weight`; suite Ame 48 passed / 91 assertions; desarrollo sigue en 1 hasta la T20. Hallazgo: variantes quedan en peso 0 por Bagisto → anotado en D13) — Test primero. Migración que pone `is_required = 0` al atributo `weight`, con `down()` que lo devuelve a 1. (RF-13, D13)
+  Hecho cuando: el test confirma 0 tras migrar y 1 tras revertir.
+
+## Bloque D · El comando
+- [x] **T11 · Esqueleto del comando** ✅ 2026-11-26 (rojo CommandNotFound → verde; 6 casos: archivo, columnas, fuente inexistente, sin --fuente, categorías, todo OK sin escribir; suite Ame 54 passed / 104 assertions; prueba real en desarrollo: "Faltan las categorías: hombre, mujer", exit 1) — Test primero. `ame:importar-vendty {archivo} --fuente= [--vista-previa]`: valida que el archivo exista, tenga las columnas requeridas, que la fuente exista y que existan las categorías `hombre` y `mujer`; si algo falta, se detiene sin escribir. (RF-02, D2, D3, D12)
+  Hecho cuando: los 4 casos de error responden con mensaje claro y código de salida ≠ 0.
+- [x] **T12 · Vista previa + reporte** ✅ 2026-11-26 (rojo → verde; resumen 8/9/13/3/5 + REEBOK + iris; 7 tablas sin cambios; CSV `;` + BOM con 5 rechazos + marca + color nuevos; catálogo AMÉ de pruebas en `tests/Support/AmeCatalog.php`; suite Ame 57 passed / 121 assertions) — Test primero. Con `--vista-previa` muestra productos, variantes, unidades, colores y marcas nuevas, y escribe el CSV de rechazos, sin tocar la base. (RF-05, RF-07, D14, D15)
+  Hecho cuando: el test confirma 0 cambios en la base y el CSV con las filas rechazadas del Excel mini.
+- [x] **T13 · Opciones nuevas** ✅ 2026-11-26 (rojo → verde; `OptionCreator::ensure()` con el repositorio de Bagisto, estilo AMÉ `iris`/Iris y `REEBOK`/Reebok, al final del orden, sin duplicar, sin importar tildes; devuelve ids para la T14; catálogo de pruebas alineado al estilo de desarrollo; suite Ame 61 passed / 130 assertions. Se conecta al comando en la T14) — Test primero. Crear colores y marcas que falten (nombre interno + etiqueta `es`) y listarlos en el reporte. (RF-08, RF-11, D11)
+  Hecho cuando: el color y la marca nuevos del Excel mini existen como opción tras importar.
+- [x] **T14 · Crear productos** ✅ 2026-11-26 (rojo → verde al primer intento; `CatalogImporter` = create + update del repositorio con los mismos eventos del panel; 8 tests: estructura, SKU/talla/precio/stock, peso 0 en variantes y null en el padre, UNISEX en 2 categorías + opción creada, marca/color nuevos, product_flat inactivo, sin precio de compra; suite Ame 69 passed / 159 assertions; ~0,37 s por producto → ~85 s estimados para 229) — Test primero. Configurable por grupo con solo sus tallas; SKU de variante = `Codigo`; precio de Vendty; `status = 0`; marca, género (HOMBRE / MUJER / UNISEX, creando UNISEX si falta, en MAYÚSCULAS como las marcas), color, categorías (UNISEX en las dos); unidades en la fuente elegida; sin peso. (RF-03, RF-09, RF-10, D6, D7)
+  Hecho cuando: el test confirma la estructura, los SKU, el precio, el estado inactivo, las categorías y el stock de un producto del Excel mini.
+- [x] **T15 · Transacción y bloqueo** ✅ 2026-11-26 (rojo 4/4 → 1 fallo por mensaje en una línea → separado en 2 → verde; importa + registra hash/conteos; 2º intento rechazado sin cambios; falla forzada en el 3er producto revierte todo, REEBOK incluido; vista previa avisa si ya se importó; suite Ame 73 passed / 178 assertions) — Test primero. Todo en una transacción; al terminar, registrar en `ame_vendty_imports`; una segunda importación a la misma fuente se rechaza. (RF-04, D8)
+  Hecho cuando: el segundo intento termina con error y la base queda igual; un error forzado a mitad revierte todo.
+- [x] **T16 · Segundo local** ✅ 2026-11-26 (Fase 7 · Cambio aprobado: talla nueva de producto existente → variante nueva; rojo (SKU duplicado revertido por la transacción) → verde; stock en 2 fuentes + precio nuevo; lo editado por Filo intacto (nombre, estado, categorías); talla 10 agregada como variante; modelo solo del outlet creado inactivo; sin SKU duplicados; suite Ame 77 passed / 201 assertions) — Test primero. Si el `Codigo` ya existe, cargar unidades en la nueva fuente y actualizar el precio, sin cambiar nombre ni estado. (RF-04b, D10)
+  Hecho cuando: tras importar el mini en `default` y luego en `outlet_ame`, cada variante tiene stock en las 2 fuentes, precio del segundo y el mismo nombre y estado.
+- [x] **T17 · Sin peso de punta a punta** ✅ 2026-11-26 (verde al primer intento → **prueba de mutación** con peso obligatorio: siguió funcionando → hallazgo: Bagisto salta `weight` en padres configurables (`$skipAttributes`); D13 solo afecta productos simples; recorrido real: Filo guarda y activa ($230.000) → cliente compra US 8.5 → pedido $230.000, peso 0 → despacho Interrapidísimo → stock 2→1; suite Ame 80 passed / 228 assertions) — Test primero. Un producto importado sin peso: se guarda desde el panel (petición de actualización del admin), entra al carrito, genera pedido y despacho. (RF-13)
+  Hecho cuando: el test feature pasa. Si falla → revertir D13 y usar peso oculto = 1 (anotar en el plan).
+- [x] **T18 · Log y duración** ✅ 2026-11-26 (rojo 5/5 → verde; canal propio `ame-vendty` → `storage/logs/importador-vendty.log` con Inicio (archivo, fuente, hash, vista previa) · Plan · Fin con duración · ERROR al revertir · WARNING al detenerse; consola: avance cada 50 + "Duración total"; hallazgo: los tests escribían en el log real (116 líneas) → la clase base de tests usa un log temporal → log real con 0 líneas tras la suite; reportes reales intactos; suite Ame 85 passed / 245 assertions) — Log `storage/logs/importador-vendty.log` con inicio, fin, conteos y errores; la consola muestra la duración total y por cada 50 productos. (D14, Rendimiento)
+  Hecho cuando: tras importar el mini, el log tiene las 4 entradas y la consola muestra los tiempos.
+- [x] **T19 · Revisión de calidad** ✅ 2026-11-26 (sin git en Bagisto → revisión por fecha de modificación: **0 archivos de `packages/Webkul`**; fuera de `packages/Ame` solo `composer.json`, `phpunit.xml`, `bootstrap/providers.php`, `tests/Pest.php`, `.env.testing` (ignorado por git) y caché de Pest; sin dependencias nuevas; suite Ame 85 passed + Pint PASS; Bagisto: Core Unit 111/2 = línea base; Admin Products 95/4 → experimento con rollback: 2 por diseño (D13), 2 ya existían → línea base anotada en AGENTS.md) — Suite `Ame` completa + `pint --test packages\Ame` + buscar que nada se haya escrito en `packages/Webkul` (`git status`). (Principios 3 y 4)
+  Hecho cuando: todo en verde y ningún cambio fuera de `packages/Ame`, `phpunit.xml`, `composer.json` y `bootstrap/providers.php`.
+
+## Bloque E · Carga real (base de desarrollo)
+- [x] **T20 · Condiciones previas** ✅ 2026-11-26 (respaldo `bagisto-prueba/respaldos/prueba_bagisto-2026-11-26-antes-importar-vendty.sql` 147 tablas, **restaurado en base temporal = 7 productos / 1 pedido / 147 tablas** y borrada; 2 migraciones aplicadas en desarrollo; Sebastian creó en el panel Hombre (id 2, pos 1) y Mujer (id 3, pos 2) bajo Raíz con 5 filtros y meta título, y colores dorado #e2bd03 / vinotinto #cf0c74) — Respaldo de la base de desarrollo (`mysqldump`); crear categorías Hombre y Mujer bajo "Raíz"; crear colores Dorado y Vinotinto con su muestra. (Condiciones previas de la spec)
+  Hecho cuando: el respaldo existe y se puede restaurar; las categorías y los 2 colores aparecen en el panel.
+- [x] **T21 · Vista previa real** ✅ 2026-11-26 (con el Excel de septiembre; Sebastian revisó el reporte y aprobó importarlo como ensayo; con el Excel actualizado se repite antes de producción) — `ame:importar-vendty <Excel SHOW ROOM> --fuente=default --vista-previa`. (RF-05)
+  Hecho cuando: las cifras de la vista previa coinciden con el análisis del mismo Excel, y el reporte de rechazos revisado con Sebastian.
+  - 2026-11-26 · Ensayo con el Excel de septiembre (hash 120f30bf…): 229 productos · 570 variantes · 1.410 unidades · 2 rechazos (lotes sin talla) · 6 marcas nuevas · dorado/vinotinto asignados · base sin cambios (7/29/0) ✅. **Sebastian decide no importar ese Excel (stock desactualizado)** → repetir con el Excel de Vendty actualizado a la fecha.
+- [x] **T22 · Importación real SHOW ROOM** ✅ 2026-11-26 (Sebastian decide importar el Excel de septiembre como **ensayo en desarrollo**; para el Excel actualizado: restaurar el respaldo T20 o importar en la base de producción. Resultado: exit 0 en **170,4 s** (avance 50/100/150/200/229); registro en `ame_vendty_imports` con hash 120f30bf…; 229 padres + 570 variantes (806 productos en total); **1.410 unidades en AME-SHOW-ROOM = Excel**, 0 en OUTLET; **0 de 229 activos** en product_flat; 12 marcas (6 nuevas), 0 mal escritas; 0 SKU duplicados; 0 costos guardados. Pendiente para Fase 6: activar 1 producto y probar filtros de color/talla/marca en la tienda) — Correr sin `--vista-previa`. (RF-01 a RF-13)
+  Hecho cuando: unidades en AME-SHOW-ROOM = unidades aceptadas del Excel; ningún producto visible en la tienda; filtros sin marcas mal escritas.
+- [ ] **T23 · Importación real OUTLET** — Cuando Filo envíe el Excel del outlet: vista previa y luego importación con `--fuente=outlet_ame`. (RF-02, RF-04b)
+  Hecho cuando: unidades en OUTLET-AME = unidades aceptadas de ese Excel y ningún producto duplicado.
+
+→ Al terminar: **Fase 6 · Validación** (`validacion.md`): recorrer la spec RF por RF y los 7 criterios de aceptación.

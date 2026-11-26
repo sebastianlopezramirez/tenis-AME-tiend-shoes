@@ -1,0 +1,45 @@
+# AGENTS.md - AMÉ SHOW ROOM Sneakers
+
+## Metodología
+- Manual SDD (solo lectura): `D:\obsidian\obsidian-central\SDD\Metodologia\SDD-PROYECTO-NUEVO.md`
+- Proyecto en SDD desde: 2026-09-28 · Perfil de stack: 1 (adaptado a Bagisto 2.4)
+- Respuestas siempre en 4 pasos: ENTENDER → PENSAR → ESCRIBIR → VERIFICAR. En español.
+
+## Memoria de sesiones (Obsidian)
+- Vault: `D:\obsidian\obsidian-central` · carpeta `Tienda-Tenis` (leer y escribir solo ahí; `SDD/` es solo lectura).
+- **Al iniciar sesión:** lee solo `01_Ultima-Sesion.md` y la sección "Ahora" de `02_Pendientes.md`.
+- **Al cerrar ("Actualiza el Obsidian"):** sigue los 7 pasos del protocolo de cierre del manual. No cambies la estructura del vault.
+- Puente: `Tienda-Tenis/08_Repo/specs` y `/docs` son *junctions* a este repo. Vista general: `SDD-dashboard`.
+- Frontmatter obligatorio en cada `spec.md` (`tipo: spec`, `spec`, `nombre`, `objetivo`, `fase`, `fase_nombre`, `estado`, `etapa`, `entrega`, `rf`) y en `plan.md`/`tasks.md`/`validacion.md` (`tipo`, `spec`, `estado`).
+
+## Proyecto
+Tienda en línea de tenis para Filo (AMÉ SHOW ROOM, 2 locales en Envigado) con inventario único, pagos Wompi y venta en almacén (POS).
+Base: Laravel 12 + Bagisto 2.4.14 + MySQL 8.4 (PHP 8.3 con Herd). Código propio en `packages/Ame/`; tema AMÉ en Blade + CSS nativo + JS vanilla, checkout Vue de Bagisto reutilizado.
+App en `bagisto-prueba/prueba-bagisto` · Brief: `docs/brief.md` · Constitución: `docs/constitution.md`.
+
+## Comandos (ejecutar dentro de `bagisto-prueba/prueba-bagisto`)
+- Ejecutar: `php artisan serve --no-reload` → http://localhost:8000 (nunca 127.0.0.1)
+- Lint: `php vendor\bin\pint --test packages\Ame`
+- Build tema: pendiente (se define en el plan de la spec del tema)
+- Tests propios: `php artisan test --testsuite=Ame` (corre contra `prueba_bagisto_test` vía `.env.testing`; nunca contra la base de desarrollo).
+- Línea base de fallos **conocidos** de Bagisto (no se tocan):
+  - Core Unit Test = 111 ✅ / 2 ❌ — CoreTest formato de precio (COP + locale es). 2026-11-24.
+  - Admin Catalog Products = 95 ✅ / 4 ❌ (2026-11-26):
+    - 2 × `SimpleTest` "validation error for weight" → **por diseño (D13)**: el peso dejó de ser obligatorio.
+    - 2 × `ProductFlatDerivedColumnsTest` "category null" → **ya estaban** (siguen fallando sin nuestras migraciones).
+  - Un fallo que no esté en esta lista es nuevo: investigarlo antes de seguir.
+
+## Estilo y convenciones
+- Código, clases y nombres en inglés; textos al cliente, docs y commits en español.
+- Códigos Bagisto: empiezan con letra, solo letras, números y `_`.
+- Tallas: código US, etiqueta CO. Precios COP sin decimales. Zona America/Bogota.
+
+## Reglas
+- Lee `docs/constitution.md` y la spec activa antes de tocar código.
+- Sigue `SDD-PROYECTO-NUEVO.md`: una tarea cada vez, tests primero, y PARA.
+- No añadas dependencias ni cambies el esquema de datos sin actualizar antes spec y plan.
+- No modifiques archivos de `specs/` salvo petición explícita.
+- Nunca edites `vendor/` ni `packages/Webkul/`. Conserva el `LICENSE` de Bagisto.
+
+## Al terminar cualquier tarea
+- Ejecuta los tests y el lint de arriba y confirma que todo pasa. Marca la tarea en `tasks.md`.

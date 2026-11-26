@@ -1,0 +1,26 @@
+# AMÉ SHOW ROOM — .gitignore del repositorio raíz
+# (bagisto-prueba/prueba-bagisto tiene además su propio .gitignore: vendor, node_modules, .env, .env.testing…)
+
+# Respaldos de base de datos: contienen hashes de contraseñas y datos de clientes. NUNCA al repo.
+bagisto-prueba/respaldos/
+*.sql
+*.sql.gz
+
+# Archivos generados por la app (se recrean solos)
+bagisto-prueba/prueba-bagisto/storage/logs/*.log
+bagisto-prueba/prueba-bagisto/storage/app/ame/
+bagisto-prueba/prueba-bagisto/storage/framework/
+bagisto-prueba/prueba-bagisto/bootstrap/cache/*.php
+bagisto-prueba/prueba-bagisto/public/build/
+
+# Secretos (por si acaso, además del .gitignore de Bagisto)
+.env
+.env.*
+!.env.example
+
+# Sistema operativo y editores
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

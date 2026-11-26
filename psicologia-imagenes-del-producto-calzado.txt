@@ -1,0 +1,28 @@
+guarda esto en el contexto para las imagenes de la pagina
+
+En un ecommerce, las imágenes de calzado deben mostrarse combinando claridad técnica (packshot) con contexto emocional (lookbook). Como el cliente no puede tocar ni probarse el producto, la galería debe sustituir la experiencia física reduciendo la incertidumbre y activando el deseo de compra. [1, 2]
+A continuación, se detalla cómo estructurar las imágenes y los conceptos psicológicos clave que influyen en la decisión:
+📸 Cómo se deben mostrar las imágenes (Estructura de la Galería)
+Una ficha de producto ideal para calzado debe contar con entre 4 y 6 imágenes con un orden lógico: [1]
+Foto de portada (Héroe): El calzado completo en un ángulo de perspectiva de tres cuartos (diagonal), que permite ver tanto el lateral como el frente en una sola mirada. Fondo blanco puro (RGB 255, 255, 255) para evitar distracciones. [1, 2, 3]
+Ángulos técnicos complementarios: Fotos de perfil lateral estricto, vista trasera (para evaluar el talón o cremalleras) y vista superior (crucial para entender la forma de la horma o punta). [1, 2]
+El plano de detalle (Macro): Primeros planos nítidos de las texturas, costuras, material (cuero, malla), cordones o logotipos. Esto demuestra la calidad de fabricación. [1, 2, 3]
+La suela: Una toma específica de la parte inferior para mostrar el agarre, relieve o materiales antideslizantes (vital en calzado deportivo o botas). [1, 2]
+Foto en contexto (Estilo de vida / Lookbook): El calzado puesto en un modelo, ya sea caminando en la calle, en un entorno deportivo o combinándolo con un outfit completo. [1, 2]
+🧠 Conceptos psicológicos a tener en cuenta
+El cerebro toma decisiones de compra basadas en atajos cognitivos inconscientes. Al optimizar tus imágenes, activas estos principios:
+1. Textura Visual y "Simulación Háptica"
+El concepto: Es la capacidad del ojo de "tocar" a través de la vista. Al no poder palpar el zapato, el cerebro busca pistas visuales para descifrar la flexibilidad, el peso y la suavidad. [1, 2]
+Cómo aplicarlo: Usa iluminación suave y fotos macro de alta resolución donde se perciba el poro de la piel, la flexibilidad de la tela o la esponjosidad de la plantilla. Si el ojo cree que puede sentir el material, la confianza aumenta exponencialmente. [1, 2, 3]
+2. Las Neuronas Espejo y la Proyección Aspiracional
+El concepto: Las neuronas espejo nos permiten empatizar e imitar lo que vemos. Al ver un calzado plano sobre un fondo blanco, evaluamos el objeto; al verlo puesto en el pie de alguien en movimiento, evaluamos la experiencia. [1, 2]
+Cómo aplicarlo: Incluye al menos una foto o micro-video del calzado en uso (una modelo cruzando la calle, un corredor). El cerebro del usuario se proyecta a sí mismo usando los zapatos, activando el deseo de pertenencia y estatus asociado a ese estilo de vida. [1, 2]
+3. Reducción de la Disonancia Cognitiva (Miedo a equivocarse)
+El concepto: La disonancia cognitiva en ecommerce es el estrés o arrepentimiento anticipado que siente el cliente ante el miedo de que el zapato le incomode, la talla no sea correcta o el color varíe.
+Cómo aplicarlo: Mantén una consistencia estricta en el color, brillo y dimensiones en toda la galería (evita filtros de edición exagerados). Mostrar la foto del par "juntos" simula cómo los verá cuando abra la caja en su casa, transmitiendo control y eliminando la fricción mental de la incertidumbre. [1, 2, 3]
+4. Carga Cognitiva y el Efecto de Enfoque Aislado
+El concepto: Si una imagen está saturada de elementos decorativos, cajas, o fondos coloridos, el cerebro gasta energía procesando el entorno y reduce el valor percibido del producto.
+Cómo aplicarlo: El uso del fondo blanco en la imagen principal reduce la carga cognitiva al mínimo. El cerebro procesa el calzado de forma inmediata y asocia el minimalismo visual con limpieza, profesionalismo y calidad de marca. [1, 2, 3, 4, 5]
+5. Efecto Halo Visual
+El concepto: Un sesgo cognitivo donde la percepción positiva de un elemento influye en la evaluación general del producto. Si la fotografía es de calidad de estudio profesional, el cerebro asume automáticamente que el calzado está bien construido y es duradero, justificando un precio más alto. [1, 2]
+Si deseas profundizar en tu catálogo, ¿qué tipo de calzado vendes principalmente (deportivo, de gala, casual) y en qué plataforma (web propia o Marketplace como Amazon) está tu tienda? Puedo darte pautas de iluminación específicas para tu nicho.
