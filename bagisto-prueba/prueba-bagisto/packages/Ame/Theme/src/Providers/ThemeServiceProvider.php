@@ -1,0 +1,59 @@
+<?php
+
+/*
+ * AMÉ SHOW ROOM · Tema AMÉ (Spec 002)
+ * Copyright (c) 2026 Sebastian Lopez Ramirez. Todos los derechos reservados.
+ */
+
+namespace Ame\Theme\Providers;
+
+use Ame\Theme\Support\ThemeAsset;
+use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\ServiceProvider;
+
+/**
+ * D1: registers the "ame" shop theme. Bagisto looks for every shop view in the active
+ * theme first and falls back to its own (Webkul\Theme\ThemeViewFinder), so this theme
+ * only replaces what Spec 002 asks for. config/themes.php is not edited.
+ */
+class ThemeServiceProvider extends ServiceProvider
+{
+    public function register(): void
+    {
+        // Contact data and texts of the theme; WhatsApp comes from AME_WHATSAPP (D10).
+        $this->mergeConfigFrom(dirname(__DIR__).'/Config/ame-theme.php', 'ame-theme');
+
+        $this->app['config']->set('themes.shop.ame', [
+            'name' => 'AMÉ SHOW ROOM',
+            'assets_path' => 'public/themes/shop/ame',
+            'views_path' => 'packages/Ame/Theme/src/Resources/views',
+
+            // D2: cart and checkout keep Bagisto's Vue build, so the theme reuses it.
+            'vite' => [
+                'hot_file' => 'shop-default-vite.hot',
+                'build_directory' => 'themes/shop/default/build',
+                'package_assets_directory' => 'src/Resources/assets',
+            ],
+        ]);
+    }
+
+    public function boot(): void
+    {
+        $this->loadMigrationsFrom(dirname(__DIR__).'/Database/Migrations');
+
+        // <x-ame::layout>, <x-ame::…>: anonymous Blade components of the theme (D2).
+        Blade::anonymousComponentPath(dirname(__DIR__).'/Resources/components', 'ame');
+
+        // ame::… pages of the theme (home, category, product arrive in later tasks).
+        $this->loadViewsFrom(dirname(__DIR__).'/Resources/pages', 'ame');
+
+        if ($this->app->environment('local')) {
+            $this->loadRoutesFrom(dirname(__DIR__).'/Routes/preview.php');
+        }
+
+        // CSS/JS/images without a build step: php artisan vendor:publish --tag=ame-theme-assets --force (D3).
+        $this->publishes([
+            ThemeAsset::sourceDir() => public_path(ThemeAsset::PUBLIC_DIR),
+        ], 'ame-theme-assets');
+    }
+}

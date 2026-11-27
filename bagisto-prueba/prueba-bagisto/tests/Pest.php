@@ -1,5 +1,6 @@
 <?php
 
+use Ame\Theme\Tests\ThemeTestCase;
 use Ame\VendtyImport\Tests\VendtyImportTestCase;
 use Illuminate\Support\Facades\Storage;
 use Webkul\Admin\Tests\AdminTestCase;
@@ -47,6 +48,7 @@ uses(StripeTestCase::class)->in('../packages/Webkul/Stripe/tests');
 
 // AMÉ · paquetes propios
 uses(VendtyImportTestCase::class)->in('../packages/Ame/VendtyImport/tests');
+uses(ThemeTestCase::class)->in('../packages/Ame/Theme/tests');
 
 /*
 |--------------------------------------------------------------------------

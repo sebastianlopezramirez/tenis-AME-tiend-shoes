@@ -1,0 +1,100 @@
+---
+tipo: plan
+spec: "002"
+estado: aprobado
+creado: 2026-11-26
+aprobado: 2026-11-26
+---
+# Plan — Spec 002 · Tema AMÉ (núcleo para vender)
+
+## Resumen
+Un paquete propio `packages/Ame/Theme` registra un tema de tienda **`ame`** en Bagisto. Bagisto busca cada vista **primero en el tema activo** y, si no la encuentra, usa la de fábrica (`ThemeViewFinder::addThemeNamespacePaths`). Por eso el tema AMÉ reemplaza **solo** lo que la spec pide y deja el resto de Bagisto intacto (principio 3).
+- **Páginas propias** (inicio, categoría, ficha): HTML completo desde el servidor (Blade) + **CSS nativo** + **JS vanilla mínimo**. Sin Vue y sin Tailwind (principio 1).
+- **Carrito y checkout**: los componentes Vue de Bagisto, cargados **solo en esas rutas**, con una hoja de estilos AMÉ encima.
+
+## Línea base medida (2026-11-26, tema de fábrica, Lighthouse móvil, `artisan serve`)
+| Página | Rend. | Acces. | SEO | LCP | CLS | TBT | JS ejecutado |
+|---|---|---|---|---|---|---|---|
+| Inicio | 34 | 93 | 83 | 14,0 s | 0,03 | 940 ms | 2,8 s |
+| Hombre | 7 | 89 | 83 | 22,0 s | 0,379 | 4.690 ms | 7,0 s |
+| Ficha | 26 | 93 | 83 | 16,0 s | 0,016 | 2.710 ms | 4,7 s |
+Causas: (1) entorno de desarrollo (sin compresión: −1,6 MB posibles; `APP_DEBUG`; respuesta del servidor hasta 6,5 s) y (2) **estructural**: Vue dibuja en el navegador lo que el servidor podría enviar hecho; enlaces no rastreables; sin `robots.txt`.
+
+## Línea base en entorno D13 (2026-11-26, T03 — **punto de partida real**)
+Sitio Herd `http://ame-medicion.test` (nginx gzip nivel 5), `APP_ENV=production`, `APP_DEBUG=false`, `config/route/view/event:cache`, tema `ame` con vistas de fábrica de respaldo. Lighthouse 12 móvil.
+| Página | Rend. | Acces. | B. prác. | SEO | FCP | LCP | CLS | TBT | Peso total | Servidor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Inicio | 86 | 96 | 79 | 92 | 2,2 s | 2,8 s | 0 | 320 ms | 211 KB | 190 ms |
+| Hombre | **44** | 96 | 79 | 92 | 3,0 s | 4,0 s | **0,385** | 760 ms | 251 KB | 380 ms |
+| Ficha | 72 | 96 | 76 | 92 | 2,3 s | 3,2 s | 0,001 | 790 ms | 254 KB | 270 ms |
+Lectura: el entorno explica la mayor parte de la diferencia con `artisan serve` (HTML de 327 KB → 23 KB comprimido). Lo que queda es **estructural** y es lo que atacan las páginas propias: CLS de la categoría (las tarjetas aparecen cuando Vue termina), TBT por el JS de Vue, imagen LCP sin prioridad (`prioritize-lcp-image` ~600 ms en Hombre) y `robots.txt` ausente.
+Fallos que son del entorno y no se corrigen en código: `is-on-https`, `redirects-http`, `uses-http2` (el sitio de medición no tiene SSL; producción sí).
+**Cómo repetir la medición (T22):** `herd link ame-medicion` (¡Herd reescribe `APP_URL`!) → respaldar `.env` → `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=http://ame-medicion.test` → `php artisan optimize` → Lighthouse móvil a las 3 URLs → restaurar `.env` con `APP_URL=http://localhost:8000` → `php artisan optimize:clear`.
+
+## Ajustes al implementar
+- **T06 · Contraste AA (RF-13):** dos colores del prototipo no llegan a 4,5:1 sobre el crema. `--text-2` #8A7F72 (3,76) → **#71675B** (5,32); el rojo como **texto o fondo de botón** usa **#C4191F** (`--accent-text`, el tono de hover del prototipo, ~5,8). `#E8202A` se mantiene para líneas, bordes y detalles. El test `BaseCssTest` calcula el contraste de cada par en cada corrida.
+- **T05/T06 · Logo en escritorio:** el prototipo sube el logo a 54 px desde 900 px; el archivo de 92 px se ve un poco menos nítido en pantallas 2× de escritorio. Si Filo lo nota, regenerar a 108 px.
+
+## Decisiones
+| # | Decisión | Por qué | RF |
+|---|---|---|---|
+| D1 | Paquete `Ame\Theme` que registra el tema `ame` desde su provider (`themes.shop.ame`, vistas en `packages/Ame/Theme/src/Resources/views`) y una migración reversible que pone el canal `default` en el tema `ame` | Todo el tema vive en `packages/Ame`; volver al de fábrica = revertir la migración | RF-11 |
+| D2 | **Layout propio** para las páginas propias: carga solo `ame.css` + `ame.js`. En **carrito y checkout** el layout además carga el bundle de Bagisto (Vue + su CSS) y `ame-checkout.css` encima | El JS de Vue (316 KB, hasta 7 s de ejecución) sale de inicio/categoría/ficha | RF-10, RF-13 |
+| D3 | **CSS nativo** en un solo archivo `ame.css` con variables del prototipo (`--bg`, `--surface`, `--accent`…); CSS crítico del encabezado **en línea** en el `<head>`; sin paso de compilación (archivo servido desde `public/themes/shop/ame/`, versionado por hash) | Principio 1; menos peticiones = mejor LCP | RF-01, RF-13 |
+| D4 | Letras **Bebas Neue** y **DM Sans** alojadas en el propio sitio (woff2, solo los pesos usados, `font-display: swap`, precarga de la del título) | Sin llamadas a Google Fonts: más rápido y sin saltos de texto (CLS) | RF-01, RF-13 |
+| D5 | **Logo:** recortar `logo-ame.jpeg` (1254 px) a su contenido y exportarlo en WebP + PNG al doble del alto del encabezado. Encabezado y pie en **negro `#000`** (el logo viene sobre negro puro; con `#111009` se vería el borde del recuadro) | Nítido en pantallas de alta densidad, sin recuadro visible | RF-02, RF-04 |
+| D6 | **Inicio** (Blade): 3 consultas con el repositorio de productos de Bagisto — `new = 1`, `featured = 1` y más vendidos (por `order_items`), máx. 4 c/u, solo activos; caché de 10 min que se borra con los eventos `catalog.product.update.after` | Filo controla con los interruptores; el inicio sale rápido | RF-05 |
+| D7 | **Categoría** (Blade): usa el **mismo método del repositorio** que la API `/api/products` (ya verificado: filtros correctos en la T22 de la Spec 001). Filtros como **formulario GET** (funciona sin JS) en orden talla → marca → color → precio; talla con su etiqueta **CO**; paginación con enlaces reales | Mismos resultados que Bagisto; Google puede rastrear los enlaces; cero JS para filtrar | RF-06, RF-07, RF-12 |
+| D8 | **Ficha** (Blade): tallas como botones de radio (etiqueta CO); "Agregar al carrito" con un `fetch` vanilla a la ruta existente `shop.api.checkout.cart.store` (CSRF) y contador del carrito actualizado; datos estructurados **JSON-LD Product** (nombre, precio COP, disponibilidad) | Reusa la lógica de carrito de Bagisto sin cargar Vue | RF-08, RF-12 |
+| D9 | **Imagen de reemplazo** AMÉ propia (SVG liviano: fondo beige + marca suave) usada por un helper del tema cuando el producto no tiene foto | Nunca el dibujo genérico de Bagisto | RF-09 |
+| D10 | Configuración `config/ame-theme.php` (WhatsApp desde `.env` `AME_WHATSAPP`, Instagram, texto de la cinta, frase de marca) | Cambiar el número sin tocar código | RF-03, RF-04 |
+| D11 | **Marca blanca:** favicon AMÉ, título del sitio, y textos de Bagisto que aún aparezcan en carrito/checkout reemplazados con traducciones propias (`lang/vendor/shop/es`) | Cero rastros de Bagisto/Webkul en la tienda | RF-11 |
+| D12 | **SEO base:** título/descripción por página, un `<h1>`, `canonical`, `robots.txt`; títulos de categoría desde el meta título que Sebastian ya cargó | Corrige los 2 fallos SEO medidos (enlaces, robots) | RF-12 |
+| D13 | **Entorno de medición** parecido a producción para Lighthouse: sitio de **Herd** (nginx con compresión) + `APP_DEBUG=false` + `config:cache`, `route:cache`, `view:cache`; misma URL de producto en cada medición | `artisan serve` falsea los números (sin compresión, sin caché) | RF-13 |
+
+## Pruebas (principio 4)
+- Suite `Ame` (base `prueba_bagisto_test`, catálogo de `AmeCatalog`), tests **feature por HTTP**:
+  - Inicio, Hombre y ficha responden 200, con **un solo `<h1>`**, título y descripción propios, y **sin** las palabras "Bagisto", "Webkul" ni "guayos" (RF-11, RF-12).
+  - La cinta y el aviso de flete aparecen en inicio, ficha y carrito (RF-03, RF-08, RF-10).
+  - Prender/apagar "Nuevo" y "Destacado" mueve el producto entre secciones; una sección vacía no se pinta (RF-05).
+  - Filtros por GET devuelven lo mismo que la API de Bagisto para talla, marca, color y precio (RF-06).
+  - Producto sin foto → imagen de reemplazo AMÉ (RF-09).
+  - Ficha: talla en CO, JSON-LD con precio en COP; agregar al carrito por la ruta de la API funciona (RF-08).
+  - Páginas propias **no** cargan el bundle de Vue; carrito y checkout **sí** (D2).
+- **Medición manual** (Lighthouse móvil en el entorno D13) de inicio, Hombre y una ficha, guardada en `validacion.md` frente a la línea base (RF-13).
+- **Visual:** capturas en 360 px y 1440 px para la aprobación de Filo.
+
+## Trazabilidad RF → decisión → prueba
+| RF | Decisión | Prueba |
+|---|---|---|
+| RF-01 | D3, D4 | visual + Lighthouse |
+| RF-02 | D5 | feature (encabezado) + visual |
+| RF-03 | D10 | feature (cinta) |
+| RF-04 | D5, D10 | feature (pie, WhatsApp configurable) |
+| RF-05 | D6 | feature (interruptores y secciones) |
+| RF-06 | D7 | feature (filtros = API) |
+| RF-07 | D7 | feature (tarjeta, oferta) |
+| RF-08 | D8 | feature (ficha, carrito, JSON-LD) |
+| RF-09 | D9 | feature (reemplazo) |
+| RF-10 | D2, D11 | feature (Vue solo en carrito/checkout) + visual |
+| RF-11 | D1, D11 | feature (sin "Bagisto"/"Webkul"/"guayos") |
+| RF-12 | D7, D8, D12 | feature (h1, meta, JSON-LD) + Lighthouse SEO |
+| RF-13 | D2–D5, D13 | Lighthouse en entorno D13 |
+
+## Riesgos
+| Riesgo | Plan B |
+|---|---|
+| El layout de Bagisto mezcla Vue en piezas compartidas (encabezado, minicarrito) y el layout propio rompe algo del checkout | El checkout sigue usando el layout de Bagisto completo con `ame-checkout.css` encima; solo inicio/categoría/ficha usan el layout propio |
+| Los filtros GET no devuelven lo mismo que la API | Test de igualdad contra la API (D7); si difieren, se llama al mismo controlador internamente |
+| Lighthouse < 90 aun con el entorno D13 | Imágenes WebP con tamaños, CSS crítico, diferir `ame.js`; el informe dice qué falta |
+| Una actualización de Bagisto cambia sus vistas | El tema solo reemplaza vistas propias; las de fábrica siguen funcionando como respaldo |
+| Logo JPEG con textura se ve "sucio" al reducirlo | Exportar a 2× y revisar en 360 px; si no basta, pedir a Filo el archivo original del diseñador |
+
+## Orden de construcción (detalle en `tasks.md`)
+1. Paquete + tema `ame` registrado + layout mínimo + entorno de medición D13 (y medir la línea base allí).
+2. Encabezado, cinta, pie, letras, logo, CSS base.
+3. Ficha (con carrito por API y JSON-LD).
+4. Categoría con filtros.
+5. Inicio con secciones.
+6. Carrito/checkout con estilos AMÉ + marca blanca de textos.
+7. SEO base + medición Lighthouse + capturas para Filo.

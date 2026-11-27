@@ -1,0 +1,77 @@
+/*
+ * AMÉ SHOW ROOM — Hoja de estilos de las páginas propias (Spec 002 · D3).
+ * CSS nativo, sin compilación. Las variables viven en critical.css (en línea en el <head>).
+ * Orden: tipografía → contenedor y secciones → botones → cuadrícula → formularios → utilidades.
+ */
+
+/* ---------- Tipografía ---------- */
+h1 { font-size: clamp(2.8rem, 12vw, 6.5rem); line-height: 1; }
+h2 { font-size: clamp(1.75rem, 6vw, 2.5rem); }
+h3 { font-size: 1.4rem; }
+p { margin: 0 0 1rem; }
+small, .ame-muted { color: var(--text-2); }
+.ame-red { color: var(--accent-text); }
+.ame-price { color: var(--price); font-weight: 700; }
+.ame-price--old { color: var(--text-2); text-decoration: line-through; font-weight: 400; }
+
+/* ---------- Contenedor y secciones ---------- */
+.ame-section { padding-block: 2rem; } /* only top/bottom: keeps the side gutter of .ame-wrap */
+.ame-section__head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+.ame-section__head a { font-size: .85rem; font-weight: 600; color: var(--accent-text); text-decoration: none; }
+.ame-divider { height: 2px; width: 3rem; margin: .5rem 0 1.25rem; border: 0; background: var(--accent); }
+
+/* ---------- Botones ---------- */
+.ame-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+    min-height: 44px; padding: .65rem 1.4rem;
+    border: 1px solid transparent; border-radius: var(--radius-pill);
+    font: 600 .95rem/1.2 var(--sans); text-decoration: none; cursor: pointer;
+    background: var(--btn-add); color: #FFFFFF;
+    transition: background-color .2s, border-color .2s, color .2s;
+}
+.ame-btn:hover { background: var(--btn-add-h); }
+.ame-btn:focus-visible, a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
+    outline: 3px solid var(--accent); outline-offset: 2px;
+}
+.ame-btn--red { background: var(--accent-text); }
+.ame-btn--red:hover { background: var(--accent-dark); }
+.ame-btn--ghost { background: transparent; color: var(--text); border-color: var(--border); }
+.ame-btn--ghost:hover { background: var(--surface); }
+.ame-btn--block { width: 100%; }
+.ame-btn[disabled] { opacity: .55; cursor: not-allowed; }
+
+/* ---------- Cuadrícula de productos (RF-06: 2 por fila en celular) ---------- */
+.ame-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+@media (min-width: 600px) { .ame-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; } }
+@media (min-width: 900px) { .ame-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem; } }
+
+/* ---------- Formularios ---------- */
+.ame-input, .ame-select {
+    width: 100%; min-height: 44px; padding: .6rem .9rem;
+    border: 1px solid var(--border); border-radius: var(--radius-sm);
+    background: var(--card-bg); color: var(--text); font: 400 1rem/1.4 var(--sans);
+}
+
+/* ---------- Pie (RF-04) ---------- */
+.ame-footer { margin-top: 3rem; padding-top: 2.5rem; }
+.ame-footer__grid { display: grid; gap: 2rem; }
+.ame-footer__brand img { width: 180px; height: auto; }
+.ame-footer__phrase { margin: 1rem 0 0; font-family: var(--display); font-size: 1.6rem; letter-spacing: .06em; }
+.ame-footer__title { margin: 0 0 .5rem; font-size: 1.1rem; color: var(--band-2); letter-spacing: .1em; }
+.ame-footer ul { list-style: none; margin: 0; padding: 0; }
+.ame-footer li a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+.ame-footer li a:hover { color: #FFFFFF; text-decoration: underline; text-underline-offset: 3px; }
+.ame-footer__legal { margin-top: 2rem; padding-block: 1.25rem; border-top: 1px solid #222; color: var(--band-2); font-size: .8rem; }
+@media (min-width: 900px) {
+    .ame-footer__grid { grid-template-columns: 2fr 1fr 1fr; }
+    .ame-footer__brand img { width: 220px; }
+    .ame-ribbon { font-size: .8rem; }
+}
+
+/* ---------- Utilidades ---------- */
+.ame-center { text-align: center; }
+.ame-stack > * + * { margin-top: 1rem; }
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}

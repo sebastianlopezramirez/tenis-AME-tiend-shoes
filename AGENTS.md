@@ -20,7 +20,8 @@ App en `bagisto-prueba/prueba-bagisto` · Brief: `docs/brief.md` · Constitució
 ## Comandos (ejecutar dentro de `bagisto-prueba/prueba-bagisto`)
 - Ejecutar: `php artisan serve --no-reload` → http://localhost:8000 (nunca 127.0.0.1)
 - Lint: `php vendor\bin\pint --test packages\Ame`
-- Build tema: pendiente (se define en el plan de la spec del tema)
+- Tema AMÉ (CSS/JS/imágenes, sin compilación): editar en `packages/Ame/Theme/src/Resources/assets/` y publicar con `php artisan vendor:publish --tag=ame-theme-assets --force` (copia a `public/themes/shop/ame/`; la URL lleva `?v=<hash>`)
+- Logo, favicon y fuentes: `python tools/generar_recursos_marca.py` dentro de `packages/Ame/Theme` (Pillow; fuente del logo en `tools/fuentes/`), luego publicar
 - Tests propios: `php artisan test --testsuite=Ame` (corre contra `prueba_bagisto_test` vía `.env.testing`; nunca contra la base de desarrollo).
 - Línea base de fallos **conocidos** de Bagisto (no se tocan):
   - Core Unit Test = 111 ✅ / 2 ❌ — CoreTest formato de precio (COP + locale es). 2026-11-24.

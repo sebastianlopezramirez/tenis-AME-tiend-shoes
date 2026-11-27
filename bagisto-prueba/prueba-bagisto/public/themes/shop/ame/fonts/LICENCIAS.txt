@@ -1,0 +1,5 @@
+Fuentes alojadas en el sitio (Spec 002 · D4). Ambas con SIL Open Font License 1.1:
+- Bebas Neue — Dharma Type — https://fonts.google.com/specimen/Bebas+Neue/license
+- DM Sans — Colophon Foundry — https://fonts.google.com/specimen/DM+Sans/license
+Texto de la licencia: https://openfontlicense.org
+Se generan con packages/Ame/Theme/tools/generar_recursos_marca.py (subconjunto latin).

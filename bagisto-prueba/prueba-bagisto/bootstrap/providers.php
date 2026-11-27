@@ -100,4 +100,5 @@ return [
      * AMÉ · paquetes propios (packages/Ame)
      */
     Ame\VendtyImport\Providers\VendtyImportServiceProvider::class,
+    Ame\Theme\Providers\ThemeServiceProvider::class,
 ];

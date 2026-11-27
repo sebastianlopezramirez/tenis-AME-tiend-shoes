@@ -111,13 +111,15 @@
             "Webkul\\Tax\\": "packages/Webkul/Tax/src",
             "Webkul\\Theme\\": "packages/Webkul/Theme/src",
             "Webkul\\User\\": "packages/Webkul/User/src",
-            "Ame\\VendtyImport\\": "packages/Ame/VendtyImport/src"
+            "Ame\\VendtyImport\\": "packages/Ame/VendtyImport/src",
+            "Ame\\Theme\\": "packages/Ame/Theme/src"
         }
     },
     "autoload-dev": {
         "psr-4": {
             "Tests\\": "tests/",
             "Ame\\VendtyImport\\Tests\\": "packages/Ame/VendtyImport/tests",
+            "Ame\\Theme\\Tests\\": "packages/Ame/Theme/tests",
             "Webkul\\Admin\\Tests\\": "packages/Webkul/Admin/tests",
             "Webkul\\Core\\Tests\\": "packages/Webkul/Core/tests",
             "Webkul\\Customer\\Tests\\": "packages/Webkul/Customer/tests",

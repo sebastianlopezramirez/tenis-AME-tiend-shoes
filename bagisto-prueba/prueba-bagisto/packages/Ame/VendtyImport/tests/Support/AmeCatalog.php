@@ -97,11 +97,12 @@ class AmeCatalog
     {
         $category = Category::factory()->create(['parent_id' => 1]);
 
-        $category->translations()->updateOrCreate(
-            ['locale' => 'es'],
-            ['name' => $name, 'slug' => $slug, 'description' => $name, 'locale_id' => 1]
-        );
+        // "locale" is not mass assignable: updateOrCreate silently stored it empty and the
+        // category had no Spanish URL (found in Spec 002 · T07). forceFill keeps it.
+        $category->translations()->firstOrNew(['locale' => 'es'])
+            ->forceFill(['locale' => 'es', 'name' => $name, 'slug' => $slug, 'description' => $name, 'locale_id' => 1])
+            ->save();
 
-        return $category;
+        return $category->refresh();
     }
 }
