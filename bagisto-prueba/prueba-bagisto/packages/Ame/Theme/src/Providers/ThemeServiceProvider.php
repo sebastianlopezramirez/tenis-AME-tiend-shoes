@@ -7,9 +7,12 @@
 
 namespace Ame\Theme\Providers;
 
+use Ame\Theme\Support\AmeProductImage;
+use Ame\Theme\Support\CartCountReplacer;
 use Ame\Theme\Support\ThemeAsset;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
+use Webkul\Product\ProductImage;
 
 /**
  * D1: registers the "ame" shop theme. Bagisto looks for every shop view in the active
@@ -22,6 +25,12 @@ class ThemeServiceProvider extends ServiceProvider
     {
         // Contact data and texts of the theme; WhatsApp comes from AME_WHATSAPP (D10).
         $this->mergeConfigFrom(dirname(__DIR__).'/Config/ame-theme.php', 'ame-theme');
+
+        // RF-09: AMÉ image for products without a photo (product_image() helper and its facade).
+        $this->app->bind(ProductImage::class, AmeProductImage::class);
+
+        // The header cart counter is personal: never serve it from another visitor's cached page.
+        $this->app['config']->push('responsecache.replacers', CartCountReplacer::class);
 
         $this->app['config']->set('themes.shop.ame', [
             'name' => 'AMÉ SHOW ROOM',

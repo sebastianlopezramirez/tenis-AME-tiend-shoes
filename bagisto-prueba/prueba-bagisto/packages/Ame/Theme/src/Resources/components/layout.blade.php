@@ -6,6 +6,7 @@
 @props([
     'title' => 'AMÉ SHOW ROOM',
     'description' => '',
+    'canonical' => null,
 ])
 @php($asset = \Ame\Theme\Support\ThemeAsset::class)
 <!DOCTYPE html>
@@ -16,6 +17,9 @@
     <title>{{ $title }}</title>
     @if ($description !== '')
     <meta name="description" content="{{ $description }}">
+    @endif
+    @if ($canonical)
+    <link rel="canonical" href="{{ $canonical }}">
     @endif
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="#000000">

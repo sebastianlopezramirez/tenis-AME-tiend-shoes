@@ -9,6 +9,7 @@ use Ame\Theme\View\Navigation;
 use Ame\VendtyImport\Tests\Support\AmeCatalog;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Route;
+use Webkul\Category\Repositories\CategoryRepository;
 
 beforeEach(function () {
     $this->hombre = AmeCatalog::category('hombre', 'Hombre');
@@ -60,7 +61,7 @@ it('links the account and the cart with accessible names (RF-02)', function () {
 it('shows how many pairs are in the cart (RF-02)', function () {
     // Mocking the Bagisto Cart facade hangs the request (Bagisto calls other cart methods);
     // the real cart is covered end to end in T10 (add to cart → counter).
-    $navigation = Mockery::mock(app(Navigation::class))->makePartial();
+    $navigation = Mockery::mock(Navigation::class, [app(CategoryRepository::class)])->makePartial();
     $navigation->shouldReceive('cartQuantity')->andReturn(3);
     $this->instance(Navigation::class, $navigation);
 

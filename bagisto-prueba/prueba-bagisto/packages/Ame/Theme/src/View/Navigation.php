@@ -34,4 +34,15 @@ class Navigation
     {
         return (int) (Cart::getCart()?->items_qty ?? 0);
     }
+
+    /**
+     * The header counter. Built in one place because the page cache swaps it per visitor
+     * (Ame\Theme\Support\CartCountReplacer) and ame.js updates it after "Agregar al carrito".
+     */
+    public function cartBadge(): string
+    {
+        $quantity = $this->cartQuantity();
+
+        return '<span class="ame-header__count" data-ame-cart-count'.($quantity === 0 ? ' hidden' : '').'>'.$quantity.'</span>';
+    }
 }

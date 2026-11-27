@@ -2,7 +2,6 @@
 @php
     $asset = \Ame\Theme\Support\ThemeAsset::class;
     $nav = app(\Ame\Theme\View\Navigation::class);
-    $quantity = $nav->cartQuantity();
 @endphp
 <header class="ame-header ame-band">
     <div class="ame-wrap ame-header__inner">
@@ -39,7 +38,7 @@
             </a>
             <a class="ame-header__icon ame-header__cart" href="{{ route('shop.checkout.cart.index') }}" aria-label="Carrito">
                 <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 7h14l-1.2 12.1a2 2 0 0 1-2 1.9H8.2a2 2 0 0 1-2-1.9L5 7Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 10V6a3 3 0 0 1 6 0v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-                <span class="ame-header__count" data-ame-cart-count{{ $quantity === 0 ? ' hidden' : '' }}>{{ $quantity }}</span>
+                {!! $nav->cartBadge() !!}
             </a>
         </div>
     </div>

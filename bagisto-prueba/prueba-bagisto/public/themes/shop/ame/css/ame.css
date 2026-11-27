@@ -52,6 +52,52 @@ small, .ame-muted { color: var(--text-2); }
     background: var(--card-bg); color: var(--text); font: 400 1rem/1.4 var(--sans);
 }
 
+/* ---------- Precio ---------- */
+.ame-prices { display: flex; align-items: baseline; flex-wrap: wrap; gap: .5rem; margin: 0 0 1rem; }
+
+/* ---------- Ficha de producto (RF-08) ---------- */
+.ame-product { display: grid; gap: 1.5rem; padding-block: 1rem 2rem; }
+.ame-product__gallery {
+    display: grid; grid-auto-flow: column; grid-auto-columns: 100%; gap: .5rem;
+    overflow-x: auto; scroll-snap-type: x mandatory; border-radius: var(--radius);
+}
+.ame-product__photo {
+    width: 100%; height: auto; aspect-ratio: 560 / 610; object-fit: cover;
+    scroll-snap-align: start; background: var(--img-bg); border-radius: var(--radius);
+}
+.ame-product__name { font-size: clamp(2rem, 8vw, 3rem); margin-bottom: .25rem; }
+.ame-product__price .ame-price { font-size: 1.5rem; }
+.ame-product__form { display: grid; gap: 1rem; margin-bottom: 1rem; }
+.ame-product__msg { min-height: 1.5em; margin: 0; font-size: .9rem; color: var(--accent-text); }
+.ame-product__msg.is-ok { color: var(--price); }
+.ame-product__subtitle { font-size: 1.3rem; }
+.ame-product__description { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+
+.ame-sizes { margin: 0; padding: 0; border: 0; }
+.ame-sizes__legend { margin-bottom: .5rem; font-weight: 600; }
+.ame-sizes__list { display: flex; flex-wrap: wrap; gap: .5rem; }
+.ame-size { position: relative; }
+.ame-size input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.ame-size span {
+    display: grid; place-items: center; min-width: 52px; min-height: 44px; padding: 0 .75rem;
+    border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--card-bg); font-weight: 600;
+}
+.ame-size input:checked + span { background: var(--btn-add); border-color: var(--btn-add); color: #FFFFFF; }
+.ame-size input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.ame-notice {
+    display: flex; align-items: center; gap: .6rem; margin: 0; padding: .75rem 1rem;
+    border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: var(--radius-sm);
+    background: var(--surface); font-size: .9rem; font-weight: 600;
+}
+.ame-notice svg { flex-shrink: 0; color: var(--accent-text); }
+
+@media (min-width: 900px) {
+    .ame-product { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 3rem; padding-block: 2rem 3rem; align-items: start; }
+    .ame-product__gallery { grid-auto-flow: row; grid-auto-columns: auto; overflow: visible; }
+    .ame-product__info { position: sticky; top: calc(var(--nav-h) + 1rem); }
+}
+
 /* ---------- Pie (RF-04) ---------- */
 .ame-footer { margin-top: 3rem; padding-top: 2.5rem; }
 .ame-footer__grid { display: grid; gap: 2rem; }
