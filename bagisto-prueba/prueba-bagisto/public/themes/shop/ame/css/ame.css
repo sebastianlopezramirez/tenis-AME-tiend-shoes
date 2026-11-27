@@ -98,6 +98,67 @@ small, .ame-muted { color: var(--text-2); }
     .ame-product__info { position: sticky; top: calc(var(--nav-h) + 1rem); }
 }
 
+/* ---------- Categoría (RF-06) ---------- */
+.ame-category { padding-block: 1.25rem 2rem; }
+.ame-category__head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+.ame-category__title { margin: 0; font-size: clamp(2.2rem, 10vw, 3.5rem); }
+.ame-category__head .ame-muted { margin: 0; font-size: .9rem; }
+.ame-category__empty { padding: 3rem 1rem; text-align: center; color: var(--text-2); background: var(--surface); border-radius: var(--radius); }
+
+/* ---------- Filtros (RF-06) — celular: plegados; escritorio: columna izquierda ---------- */
+.ame-category__body { display: grid; gap: 1rem; }
+.ame-filters { border: 1px solid var(--border); border-radius: var(--radius); background: var(--card-bg); }
+.ame-filters__toggle {
+    display: flex; align-items: center; gap: .5rem; min-height: 48px; padding: 0 1rem;
+    font-weight: 700; cursor: pointer; list-style: none;
+}
+.ame-filters__toggle::-webkit-details-marker { display: none; }
+.ame-filters__toggle::after { content: "+"; margin-left: auto; font-size: 1.3rem; font-weight: 400; }
+.ame-filters[open] .ame-filters__toggle::after { content: "−"; }
+.ame-filters__badge { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--btn-add); color: #FFFFFF; font-size: .75rem; line-height: 22px; text-align: center; }
+.ame-filters__form { display: grid; gap: 1.25rem; padding: 0 1rem 1rem; }
+.ame-filters__group { margin: 0; padding: 0; border: 0; }
+.ame-filters__legend { margin-bottom: .5rem; font-weight: 700; font-size: .95rem; }
+.ame-filters__options { display: flex; flex-wrap: wrap; gap: .4rem; }
+.ame-filters__options--brand, .ame-filters__options--color { max-height: 220px; overflow-y: auto; }
+.ame-filters__price { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.ame-filters__price label { display: grid; gap: .25rem; font-size: .85rem; color: var(--text-2); }
+.ame-filters__actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+
+.ame-chip { position: relative; }
+.ame-chip input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.ame-chip span {
+    display: inline-flex; align-items: center; min-height: 40px; padding: 0 .85rem;
+    border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--card-bg); font-size: .85rem; font-weight: 600;
+}
+.ame-chip__swatch { position: absolute; top: 50%; right: .6rem; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; border: 1px solid var(--border); }
+.ame-chip:has(.ame-chip__swatch) span { padding-right: 1.9rem; }
+.ame-chip input:checked + span { background: var(--btn-add); border-color: var(--btn-add); color: #FFFFFF; }
+.ame-chip input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+@media (min-width: 900px) {
+    .ame-category__body { grid-template-columns: 260px minmax(0, 1fr); gap: 2rem; align-items: start; }
+    .ame-filters { position: sticky; top: calc(var(--nav-h) + 1rem); }
+    .ame-category__results .ame-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* ---------- Paginación (RF-12) ---------- */
+.ame-pager { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; }
+.ame-pager__status { font-size: .9rem; color: var(--text-2); }
+
+/* ---------- Tarjeta de producto (RF-07) ---------- */
+.ame-card__link { display: flex; flex-direction: column; height: 100%; text-decoration: none; color: inherit; }
+.ame-card__photo {
+    width: 100%; height: auto; aspect-ratio: 350 / 360; object-fit: cover;
+    background: var(--img-bg); border-radius: var(--radius); transition: transform .25s;
+}
+.ame-card__link:hover .ame-card__photo { transform: scale(1.02); }
+.ame-card__name {
+    margin: .6rem 0 .2rem; font-family: var(--sans); font-size: .9rem; font-weight: 600; letter-spacing: 0; line-height: 1.35;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; /* elipsis en 2 líneas */
+}
+.ame-card__price { margin: 0; font-size: .95rem; }
+
 /* ---------- Pie (RF-04) ---------- */
 .ame-footer { margin-top: 3rem; padding-top: 2.5rem; }
 .ame-footer__grid { display: grid; gap: 2rem; }

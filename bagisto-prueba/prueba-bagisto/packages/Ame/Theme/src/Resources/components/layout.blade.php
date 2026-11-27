@@ -7,6 +7,7 @@
     'title' => 'AMÉ SHOW ROOM',
     'description' => '',
     'canonical' => null,
+    'robots' => null,
 ])
 @php($asset = \Ame\Theme\Support\ThemeAsset::class)
 <!DOCTYPE html>
@@ -20,6 +21,9 @@
     @endif
     @if ($canonical)
     <link rel="canonical" href="{{ $canonical }}">
+    @endif
+    @if ($robots)
+    <meta name="robots" content="{{ $robots }}">
     @endif
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="#000000">

@@ -21,7 +21,7 @@ App en `bagisto-prueba/prueba-bagisto` · Brief: `docs/brief.md` · Constitució
 - Ejecutar: `php artisan serve --no-reload` → http://localhost:8000 (nunca 127.0.0.1)
 - Lint: `php vendor\bin\pint --test packages\Ame`
 - Tema AMÉ (CSS/JS/imágenes, sin compilación): editar en `packages/Ame/Theme/src/Resources/assets/` y publicar con `php artisan vendor:publish --tag=ame-theme-assets --force` (copia a `public/themes/shop/ame/`; la URL lleva `?v=<hash>`)
-- Bagisto guarda páginas completas en caché para visitantes sin sesión: después de cambiar vistas del tema, `php artisan responsecache:clear`. Datos personales en páginas propias (p. ej. contador del carrito) solo mediante un *replacer* (`Ame\Theme\Support\CartCountReplacer`).
+- Bagisto guarda páginas completas en caché para visitantes sin sesión: después de cambiar vistas del tema, `php artisan responsecache:clear`. Datos personales en páginas propias (p. ej. contador del carrito) solo mediante un *replacer* (`Ame\Theme\Support\CartCountReplacer`). La clave de caché de Bagisto ignora el `?…`: todo parámetro que cambie el HTML de un listado va en `AmeCacheProfile::LISTING_PARAMS`.
 - Logo, favicon y fuentes: `python tools/generar_recursos_marca.py` dentro de `packages/Ame/Theme` (Pillow; fuente del logo en `tools/fuentes/`), luego publicar
 - Tests propios: `php artisan test --testsuite=Ame` (corre contra `prueba_bagisto_test` vía `.env.testing`; nunca contra la base de desarrollo).
 - Línea base de fallos **conocidos** de Bagisto (no se tocan):

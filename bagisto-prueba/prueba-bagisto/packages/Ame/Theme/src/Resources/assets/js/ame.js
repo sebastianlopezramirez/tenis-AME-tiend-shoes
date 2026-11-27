@@ -103,4 +103,21 @@
     }
 
     document.querySelectorAll('[data-ame-add-to-cart]').forEach(setupAddToCart);
+
+    /* ---------- Filtros de categoría (RF-06) ----------
+       En celular quedan plegados para no tapar los productos; en escritorio, siempre abiertos. */
+    if (window.matchMedia('(min-width: 900px)').matches) {
+        document.querySelectorAll('.ame-filters').forEach(function (filters) {
+            filters.open = true;
+        });
+    }
+
+    // Empty price boxes are not sent: cleaner links to share (/hombre?size[]=11, not …&price_min=&price_max=).
+    document.querySelectorAll('.ame-filters__form').forEach(function (form) {
+        form.addEventListener('submit', function () {
+            form.querySelectorAll('input[type="number"]').forEach(function (input) {
+                input.disabled = input.value === '';
+            });
+        });
+    });
 })();

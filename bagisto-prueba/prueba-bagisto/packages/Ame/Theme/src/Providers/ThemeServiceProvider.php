@@ -7,6 +7,7 @@
 
 namespace Ame\Theme\Providers;
 
+use Ame\Theme\Support\AmeCacheProfile;
 use Ame\Theme\Support\AmeProductImage;
 use Ame\Theme\Support\CartCountReplacer;
 use Ame\Theme\Support\ThemeAsset;
@@ -31,6 +32,9 @@ class ThemeServiceProvider extends ServiceProvider
 
         // The header cart counter is personal: never serve it from another visitor's cached page.
         $this->app['config']->push('responsecache.replacers', CartCountReplacer::class);
+
+        // Filtered / sorted / paginated listings are never served from (or written to) the page cache.
+        $this->app['config']->set('responsecache.cache_profile', AmeCacheProfile::class);
 
         $this->app['config']->set('themes.shop.ame', [
             'name' => 'AMÉ SHOW ROOM',
