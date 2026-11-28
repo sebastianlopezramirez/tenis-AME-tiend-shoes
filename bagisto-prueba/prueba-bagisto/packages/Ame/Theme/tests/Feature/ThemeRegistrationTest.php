@@ -31,7 +31,8 @@ it('gives the AMÉ views priority over the Bagisto ones, falling back to Bagisto
 
         // realpath() on both sides: Windows mixes "\" and "/" in the same path.
         expect(realpath(app('view.finder')->find('shop::customers.account.reviews.index')))->toBe(realpath($probe))
-            ->and(app('view.finder')->find('shop::home.index'))->toContain('Webkul');
+            // Since T16 home.index is ours; the account profile stays Bagisto's (outside Spec 002).
+            ->and(app('view.finder')->find('shop::customers.account.profile.index'))->toContain('Webkul');
     } finally {
         File::delete($probe);
         File::deleteDirectory(base_path('packages/Ame/Theme/src/Resources/views/customers'));

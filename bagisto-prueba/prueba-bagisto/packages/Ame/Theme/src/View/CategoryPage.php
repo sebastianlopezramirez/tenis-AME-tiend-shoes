@@ -7,6 +7,7 @@
 
 namespace Ame\Theme\View;
 
+use Ame\Theme\Support\SearchEngine;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Str;
 use Webkul\Attribute\Repositories\AttributeRepository;
@@ -30,7 +31,7 @@ class CategoryPage
     public function products($category, array $query = []): LengthAwarePaginator
     {
         return $this->products
-            ->setSearchEngine($this->searchEngine())
+            ->setSearchEngine(SearchEngine::current())
             ->getAll(array_merge($this->normalize($query), [
                 'category_id' => $category->id,
                 'query' => '',
@@ -183,13 +184,5 @@ class CategoryPage
         $query = $this->normalize($query);
 
         return count(array_intersect_key($query, self::FILTERS));
-    }
-
-    /** Same rule as Webkul\Shop\Http\Controllers\API\ProductController::index(). */
-    private function searchEngine(): string
-    {
-        return core()->getConfigData('catalog.products.search.engine') == 'elastic'
-            ? (string) core()->getConfigData('catalog.products.search.storefront_mode')
-            : 'database';
     }
 }

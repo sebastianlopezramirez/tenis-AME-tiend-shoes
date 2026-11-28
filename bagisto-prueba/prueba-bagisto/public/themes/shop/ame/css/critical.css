@@ -52,6 +52,13 @@ h1,h2,h3{font-family:var(--display);font-weight:400;letter-spacing:.04em;line-he
 .ame-header__icon{position:relative;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:0;background:none;color:inherit;cursor:pointer}
 .ame-header__count{position:absolute;top:4px;right:2px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--accent-text);color:#FFFFFF;font:700 .7rem/18px var(--sans);text-align:center}
 .ame-header__count[hidden]{display:none}
+/* Portada del inicio (RF-05): primera pantalla, va en línea. Alto fijo por el ancho del logo → sin CLS. */
+.ame-hero{padding-block:1.5rem 2rem;text-align:center}
+.ame-hero__inner{display:flex;flex-direction:column;align-items:center}
+.ame-hero__title{margin:0;line-height:0}
+.ame-hero__title img{width:min(78vw,360px);height:auto}
+.ame-hero__phrase{margin:1rem 0 1.25rem;font-family:var(--display);font-size:clamp(1.5rem,7vw,2.4rem);letter-spacing:.08em;line-height:1.1}
+.ame-hero__links{display:flex;flex-wrap:wrap;justify-content:center;gap:.75rem}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media (min-width:900px){
   :root{--nav-h:68px;--logo-h:54px}

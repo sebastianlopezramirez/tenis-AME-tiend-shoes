@@ -38,6 +38,9 @@ small, .ame-muted { color: var(--text-2); }
 .ame-btn--ghost { background: transparent; color: var(--text); border-color: var(--border); }
 .ame-btn--ghost:hover { background: var(--surface); }
 .ame-btn--block { width: 100%; }
+/* Sobre la franja negra (portada): botón claro con borde; contraste #1A1611 sobre #F0E9DC = 14,9:1. */
+.ame-btn--light { min-width: 140px; background: var(--band-text); color: var(--text); font-family: var(--display); font-size: 1.25rem; letter-spacing: .08em; }
+.ame-btn--light:hover { background: #FFFFFF; }
 .ame-btn[disabled] { opacity: .55; cursor: not-allowed; }
 
 /* ---------- Cuadrícula de productos (RF-06: 2 por fila en celular) ---------- */
