@@ -61,7 +61,7 @@ Comandos dentro de `bagisto-prueba/prueba-bagisto`. Tests: `php artisan test --t
   Hecho cuando: inicio, Hombre, ficha, carrito y checkout no contienen "Bagisto", "Webkul" ni "guayos".
 
 ## Bloque G · Cierre
-- [ ] **T20 · robots.txt y revisión SEO** — `robots.txt` con el mapa del sitio; revisión de enlaces rastreables. (RF-12, D12)
+- [x] **T20 · robots.txt y revisión SEO** ✅ 2026-11-28 (test primero → rojo: el `robots.txt` de Bagisto traía `Content-Signal` —directiva que Lighthouse no reconoce— y `/sitemap.xml` estaba **vacío** (nadie lo había generado en el panel); los enlaces ya eran rastreables. En la base real el sitemap listaba **576 variantes de talla** (`product_flat.parent_id` vacío) → caso de test nuevo y filtro por `products.parent_id`. Prueba de mutación: sin "solo activos" fallan 2 tests. `SitemapController` propio enlazado en el contenedor (mismas rutas): robots con `Disallow` de checkout/cuenta/búsqueda/comparar/API + `Sitemap:`; sitemap en vivo con inicio, categorías activas y productos activos (sin páginas CMS de ejemplo). Verde 7 tests / 137 aserciones; suite Ame 213 passed / 978 assertions; Pint PASS; **Lighthouse SEO 100 / 100 / 100** en D13, antes 92) — `robots.txt` con el mapa del sitio; revisión de enlaces rastreables. (RF-12, D12)
   Hecho cuando: Lighthouse SEO = 100 en las 3 páginas (entorno D13).
 - [ ] **T21 · Rendimiento** — Lighthouse móvil en entorno D13 de inicio, Hombre y ficha; ajustes (imágenes, CSS crítico, diferir JS) hasta la meta. (RF-13)
   Hecho cuando: rendimiento, accesibilidad y SEO ≥ 90, LCP < 2,5 s, CLS < 0,1 en las 3 páginas; resultados en `validacion.md`.

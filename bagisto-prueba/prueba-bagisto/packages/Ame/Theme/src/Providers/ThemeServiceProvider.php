@@ -7,6 +7,7 @@
 
 namespace Ame\Theme\Providers;
 
+use Ame\Theme\Http\Controllers\SitemapController;
 use Ame\Theme\Http\Middleware\RemovePlatformSignature;
 use Ame\Theme\Listeners\CheckoutBranding;
 use Ame\Theme\Support\AmeCacheProfile;
@@ -16,6 +17,7 @@ use Ame\Theme\Support\ThemeAsset;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
 use Webkul\Product\ProductImage;
+use Webkul\Shop\Http\Controllers\SitemapController as BagistoSitemapController;
 
 /**
  * D1: registers the "ame" shop theme. Bagisto looks for every shop view in the active
@@ -31,6 +33,9 @@ class ThemeServiceProvider extends ServiceProvider
 
         // RF-09: AMÉ image for products without a photo (product_image() helper and its facade).
         $this->app->bind(ProductImage::class, AmeProductImage::class);
+
+        // T20 / D12: robots.txt and sitemap.xml of the store (same routes, our controller).
+        $this->app->bind(BagistoSitemapController::class, SitemapController::class);
 
         // The header cart counter is personal: never serve it from another visitor's cached page.
         $this->app['config']->push('responsecache.replacers', CartCountReplacer::class);
