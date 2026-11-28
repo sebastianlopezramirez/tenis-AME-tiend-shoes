@@ -1,0 +1,41 @@
+/*
+ * AMÉ SHOW ROOM — Identidad AMÉ sobre el carrito y el checkout de Bagisto (Spec 002 · T18, RF-10, D2).
+ * Se carga DESPUÉS del CSS de Bagisto (Tailwind) y solo en esas páginas. No cambia la lógica de compra:
+ * solo letras, colores, botones, la cabecera y el aviso de flete. Variables: critical.css (en línea).
+ */
+
+/* ---------- Letras AMÉ (los íconos de Bagisto conservan su fuente) ---------- */
+body,
+.font-poppins { font-family: var(--sans) !important; }
+.font-dmserif { font-family: var(--display) !important; font-weight: 400 !important; letter-spacing: .04em; }
+body { background: var(--bg); color: var(--text); }
+main#main { background: var(--bg) !important; }
+
+/* ---------- Cabecera: franja AMÉ arriba; de la de Bagisto solo queda "Iniciar sesión" ---------- */
+.ame-co-bar .ame-header__inner { justify-content: space-between; }
+.ame-co-bar__secure { display: flex; align-items: center; gap: .4rem; margin: 0; font-size: .85rem; font-weight: 600; color: var(--band-2); }
+.ame-co-base a:has(> img[width="131"]) { display: none; } /* logo "Velocity" de Bagisto */
+.ame-co-base > div > div { border: 0 !important; padding-top: .75rem !important; padding-bottom: .25rem !important; justify-content: flex-end; }
+
+/* ---------- Botones de Bagisto con el estilo AMÉ ---------- */
+.primary-button {
+    background: var(--btn-add) !important; border-color: var(--btn-add) !important; color: #FFFFFF !important;
+    border-radius: var(--radius-pill) !important; font-weight: 600;
+}
+.primary-button:hover { background: var(--btn-add-h) !important; }
+.secondary-button {
+    border-color: var(--btn-add) !important; color: var(--text) !important; background: transparent !important;
+    border-radius: var(--radius-pill) !important;
+}
+.text-navyBlue { color: var(--text) !important; }
+.bg-navyBlue { background-color: var(--btn-add) !important; }
+.border-navyBlue { border-color: var(--btn-add) !important; }
+.text-blue-700, .text-blue-600 { color: var(--accent-text) !important; } /* enlaces de Bagisto en rojo AMÉ (AA) */
+
+/* ---------- Aviso de flete (también en ame.css para las páginas propias) ---------- */
+.ame-notice {
+    display: flex; align-items: center; gap: .6rem; margin: 1rem 0 0; padding: .75rem 1rem;
+    border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: var(--radius-sm);
+    background: var(--surface); font-size: .9rem; font-weight: 600; line-height: 1.4;
+}
+.ame-notice svg { flex-shrink: 0; color: var(--accent-text); }

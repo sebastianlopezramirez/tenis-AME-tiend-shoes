@@ -7,6 +7,8 @@
 
 namespace Ame\Theme\Providers;
 
+use Ame\Theme\Http\Middleware\RemovePlatformSignature;
+use Ame\Theme\Listeners\CheckoutBranding;
 use Ame\Theme\Support\AmeCacheProfile;
 use Ame\Theme\Support\AmeProductImage;
 use Ame\Theme\Support\CartCountReplacer;
@@ -59,6 +61,17 @@ class ThemeServiceProvider extends ServiceProvider
 
         // ame::… pages of the theme (home, category, product arrive in later tasks).
         $this->loadViewsFrom(dirname(__DIR__).'/Resources/pages', 'ame');
+
+        // RF-10: AMÉ identity on Bagisto's cart and checkout through its view hooks (D2).
+        CheckoutBranding::register();
+
+        // RF-11: our lang/vendor/shop/es/*.php replace a few Bagisto texts (titles, logo labels).
+        $this->callAfterResolving('translation.loader', function ($loader) {
+            $loader->addPath(dirname(__DIR__).'/Resources/lang');
+        });
+
+        // RF-11: remove Bagisto's generator meta tag and "Built With Bagisto" comment from HTML pages.
+        $this->app['router']->pushMiddlewareToGroup('web', RemovePlatformSignature::class);
 
         if ($this->app->environment('local')) {
             $this->loadRoutesFrom(dirname(__DIR__).'/Routes/preview.php');
