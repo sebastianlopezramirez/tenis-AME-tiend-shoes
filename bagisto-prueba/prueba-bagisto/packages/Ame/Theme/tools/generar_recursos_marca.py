@@ -51,6 +51,16 @@ def logos(logo):
     save_pair(hero, 'logo-ame-560')
 
 
+def channel_logo(logo):
+    """Logo del canal de Bagisto (T25): sus correos lo fuerzan a 110 x 40 px, así que el lienzo tiene
+    esa misma proporción (440 x 160, el doble del doble para pantallas nítidas) y el logo va centrado."""
+    canvas = Image.new('RGB', (440, 160), (0, 0, 0))
+    scale = min(400 / logo.width, 136 / logo.height)
+    fitted = logo.resize((round(logo.width * scale), round(logo.height * scale)), Image.Resampling.LANCZOS)
+    canvas.paste(fitted, ((440 - fitted.width) // 2, (160 - fitted.height) // 2))
+    canvas.quantize(colors=64, method=Image.Quantize.MEDIANCUT).save(IMAGES / 'logo-canal.png', optimize=True)
+
+
 def favicons(source):
     """Square icon: only the AMÉ letters (top part of the logo) centred on black."""
     letters = crop_to_logo(source.crop((0, 0, source.width, round(source.height * 0.56))))
@@ -89,6 +99,7 @@ if __name__ == '__main__':
 
     source = clean_black(Image.open(SOURCE_LOGO).convert('RGB'))
     logos(crop_to_logo(source))
+    channel_logo(crop_to_logo(source))
     favicons(source)
     fonts()
 

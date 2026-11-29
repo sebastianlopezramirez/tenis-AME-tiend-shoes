@@ -49,6 +49,7 @@ Fallos que son del entorno y no se corrigen en código: `is-on-https`, `redirect
   - ⚠️ **Correos al cliente con el logo "Velocity":** `emails/layout.blade.php` de Bagisto usa el logo del canal y, si está vacío (hoy), `images/logo.svg` de Bagisto. Igual en la cabecera de las páginas que siguen con aspecto Bagisto. Arreglo: subir el logo AMÉ como logo del canal (Configuración › Canales) — decisión pendiente con Sebastian.
   - **Páginas con aspecto Bagisto (sin su nombre):** resultados de búsqueda (`/search`, **se llega desde el buscador del encabezado AMÉ**), comparar, contacto, 404, páginas CMS y "Mi cuenta" por dentro.
   - `APP_NAME` y `MAIL_FROM_NAME` → **lista de despliegue** (el `.env` del servidor no está en el repo).
+  - ✅ Resuelto en la **T25**: logo y favicon AMÉ como logo del canal (migración que solo llena lo vacío). Nuevo para la lista de despliegue: el pie de los correos dice "contact@example.com" → correo de contacto real de AMÉ en Configuración › Correos (lo da Filo).
   - Lección: **las capturas encuentran lo que los tests no buscan** (miga de pan, datos de prueba visibles).
 - **T05/T06 · Logo en escritorio:** el prototipo sube el logo a 54 px desde 900 px; el archivo de 92 px se ve un poco menos nítido en pantallas 2× de escritorio. Si Filo lo nota, regenerar a 108 px.
 
