@@ -36,6 +36,17 @@ creado: 2026-11-28
 - **`ame.css` bloquea el pintado ~160–190 ms.** Ya hay CSS crítico en línea; cargarlo diferido arriesga saltos (CLS). Se deja.
 - **Logo del pie (`logo-ame-560.webp`, 16,7 KB):** en páginas cortas entra en pantalla y se descarga aunque es `lazy`; se muestra más pequeño que 560 px (Lighthouse estima 15 KB de ahorro). Si hiciera falta: una versión de pie más chica.
 
+### Repetición con foto (T24, 2026-11-29)
+Mismo entorno y método. Productos: Jordan Retro 1 (Hombre) y Adidas Gazelle 2026 Rojo Verde (Mujer) con foto de prueba generada (1200 px, ~160 KB en JPG).
+
+| Página | Rend. (3 corridas) | Acces. | SEO | LCP | CLS | TBT | Peso | Elemento LCP |
+|---|---|---|---|---|---|---|---|---|
+| Hombre `/hombre` | **100** (99/100/100) | 100 | 100 | **1,5 s** | 0 | 20 ms | 87 KB | foto de la tarjeta (350×360) |
+| Mujer `/mujer` | **100** (100/100/100) | 100 | 100 | **1,5 s** | 0 | 0 ms | 88 KB | foto de la tarjeta (350×360) |
+| Ficha `/jordan-retro-1-2026-dorado-negro-hombre` | **100** (100/100/100) | 100 | 100 | **1,6 s** | 0 | 0 ms | 89 KB | foto de la ficha (560×610) |
+
+**Lectura:** la foto subida por el panel llega como WebP redimensionado (Bagisto: `cache/medium` 350 px y `cache/large` 560 px), con `fetchpriority="high"` y medidas fijas (CLS 0). ⚠️ La foto de prueba viajó con **3–5 KB** porque el redimensionado alisa el grano artificial; una foto real de un tenis pesaría ~30–60 KB. En 4G lenta simulada (~1,6 Mbps) eso agrega ~0,2–0,3 s al LCP → **estimado 1,8–1,9 s, dentro de la meta (< 2,5 s)**. Se confirma con las fotos de Filo.
+
 ### ⚠️ Límites de esta medición
 1. **Sin fotos reales.** En Hombre y la ficha el elemento LCP es la **imagen de reemplazo AMÉ (SVG de 0,8 KB)**: los productos aún no tienen fotos. Una foto real pesa más y el LCP puede subir. → **Repetir la medición de Hombre y la ficha cuando Filo suba fotos** (Fase 6), con la misma URL de producto.
 2. **INP no se mide en laboratorio.** El TBT (40–100 ms) es su indicador; lejos del riesgo. El INP real (< 200 ms) se confirma con los datos de campo de Google Search Console en producción.
