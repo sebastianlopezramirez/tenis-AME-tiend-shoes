@@ -108,6 +108,10 @@ small, .ame-muted { color: var(--text-2); }
 .ame-category__head .ame-muted { margin: 0; font-size: .9rem; }
 .ame-category__empty { padding: 3rem 1rem; text-align: center; color: var(--text-2); background: var(--surface); border-radius: var(--radius); }
 
+/* ---------- Búsqueda (T26): salida a las categorías cuando no hay resultados ---------- */
+.ame-search__go { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; margin: 1.25rem 0 0; }
+.ame-search .ame-muted a { color: var(--accent-text); }
+
 /* ---------- Filtros (RF-06) — celular: plegados; escritorio: columna izquierda ---------- */
 .ame-category__body { display: grid; gap: 1rem; }
 .ame-filters { border: 1px solid var(--border); border-radius: var(--radius); background: var(--card-bg); }

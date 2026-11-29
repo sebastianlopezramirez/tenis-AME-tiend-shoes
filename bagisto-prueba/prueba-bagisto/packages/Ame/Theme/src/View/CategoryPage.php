@@ -78,13 +78,14 @@ class CategoryPage
     /**
      * Filters for the form, in RF-06 order, only those Filo marked filterable for the category
      * (or the store-wide filterable ones, like Bagisto's /api/categories/attributes).
+     * Without a category (search results, T26) the store-wide ones are used.
      *
      * @return array<int, array<string, mixed>>
      */
     public function filters($category, array $query): array
     {
         $query = $this->normalize($query);
-        $available = $category->filterableAttributes->isNotEmpty()
+        $available = $category?->filterableAttributes->isNotEmpty()
             ? $category->filterableAttributes
             : $this->attributes->getFilterableAttributes();
 
@@ -161,7 +162,16 @@ class CategoryPage
      */
     public function pager($category, LengthAwarePaginator $products, array $query): array
     {
-        $base = route('shop.product_or_category.index', $category->slug);
+        return $this->pagerFor(route('shop.product_or_category.index', $category->slug), $products, $query);
+    }
+
+    /**
+     * Same links for any listing URL (category or search results, T26).
+     *
+     * @return array{current: int, last: int, prev: ?string, next: ?string}
+     */
+    public function pagerFor(string $base, LengthAwarePaginator $products, array $query): array
+    {
         $keep = array_diff_key($query, ['page' => true]);
 
         $link = function (int $page) use ($base, $keep): string {

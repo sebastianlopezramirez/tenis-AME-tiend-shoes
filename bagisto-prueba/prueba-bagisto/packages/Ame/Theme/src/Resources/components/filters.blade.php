@@ -2,12 +2,17 @@
     AMÉ SHOW ROOM — Filtros de categoría (RF-06, D7): formulario GET, funciona sin JS.
     En celular va plegado ("Filtrar"); en escritorio, a la izquierda.
 --}}
-@props(['category', 'filters', 'active' => 0])
+@props(['category' => null, 'filters', 'active' => 0, 'action' => null])
+@php
+    // Category page: its URL. Search results (T26): /search, keeping the words in a hidden field.
+    $action ??= route('shop.product_or_category.index', $category->slug);
+    $clear = request()->filled('query') ? $action.'?'.http_build_query(['query' => request('query')]) : $action;
+@endphp
 <details class="ame-filters" @if ($active) open @endif>
     <summary class="ame-filters__toggle">Filtrar @if ($active)<span class="ame-filters__badge">{{ $active }}</span>@endif</summary>
 
-    <form class="ame-filters__form" action="{{ route('shop.product_or_category.index', $category->slug) }}" method="get">
-        @foreach (['sort', 'limit', 'mode'] as $keep)
+    <form class="ame-filters__form" action="{{ $action }}" method="get">
+        @foreach (['query', 'suggest', 'sort', 'limit', 'mode'] as $keep)
             @if (request()->filled($keep))
             <input type="hidden" name="{{ $keep }}" value="{{ request($keep) }}">
             @endif
@@ -39,7 +44,7 @@
         <div class="ame-filters__actions">
             <button class="ame-btn" type="submit">Ver resultados</button>
             @if ($active)
-            <a class="ame-btn ame-btn--ghost" href="{{ route('shop.product_or_category.index', $category->slug) }}">Limpiar</a>
+            <a class="ame-btn ame-btn--ghost" href="{{ $clear }}">Limpiar</a>
             @endif
         </div>
     </form>

@@ -5,7 +5,7 @@ nombre: Tema AMÉ (núcleo para vender)
 objetivo: Que la tienda se vea y se sienta AMÉ SHOW ROOM (no Bagisto) en las páginas que llevan a una venta, rápida en celular y clara sobre el flete
 fase: 5
 fase_nombre: Implementar
-estado: en curso (25/26 tareas)
+estado: en curso (26/26 tareas · falta Fase 6)
 aprobado: 2026-11-26
 etapa: 1
 entrega: Etapa 1 · tienda vendiendo

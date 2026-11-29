@@ -26,6 +26,12 @@ class AmeCacheProfile extends FullPageCacheProfile
 
     public function enabled(Request $request): bool
     {
+        // T26: search results are rendered in the HTML and Bagisto never forgets search URLs from the
+        // cache when a product changes, so a cached search could list a switched-off pair for days.
+        if ($request->is('search')) {
+            return false;
+        }
+
         foreach (self::LISTING_PARAMS as $param) {
             if ($request->query->has($param)) {
                 return false;
