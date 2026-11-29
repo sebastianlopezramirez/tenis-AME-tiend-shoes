@@ -62,6 +62,11 @@ Contacto, comparar, página 404, páginas informativas (CMS, con texto de ejempl
 3. **INP de campo** en Google Search Console al publicar.
 4. **Decisión: búsqueda "tenis"** da 0 resultados (ningún nombre lo contiene; igual en Bagisto) → tratarla como "todo el catálogo" o agregar la palabra al importar.
 5. **Lista de despliegue:** HTTPS + HTTP/2, `Cache-Control` de 1 año para `/themes/shop/ame/`, `APP_NAME="AMÉ SHOW ROOM"`, `MAIL_FROM_NAME`, correo de contacto real en Configuración › Correos (hoy "contact@example.com"), hostname del canal, WhatsApp de AMÉ en `AME_WHATSAPP`, enviar `/sitemap.xml` a Search Console.
+   **Fotos de producto en el VPS** (2026-11-29; las fotos viven en `storage/app/public` del servidor, no en el PC de desarrollo):
+   - **Disco de 40 GB o más** (fotos + base de datos + respaldos; ~1.150 fotos ≈ 0,2–1,2 GB según se reduzcan o no).
+   - **Respaldos que incluyan `storage/app/public`** (ahí quedan las fotos que sube Filo; sin eso, se pierden si el VPS falla).
+   - **PHP con `upload_max_filesize` y `post_max_size` ≈ 10M** (hoy 2M: una foto de celular de 3–8 MB no subiría).
+   - Opcional y gratis: **Cloudflare** delante del dominio para que guarde copias de `/cache/*` y `/storage/*`. Si el disco pasa del 70 %, mover las fotos a **Cloudflare R2** (10 GB gratis).
 6. **Datos de desarrollo de la validación** (revertir antes de importar datos reales): `tools/fotos_prueba_t24.php revertir` y `tools/inicio_demo_t22.php revertir`.
 
 ---
