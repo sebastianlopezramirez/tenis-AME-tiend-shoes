@@ -37,6 +37,7 @@ Base técnica confirmada en la Prueba 1 (Bagisto 2.4 + MySQL 8, 2026-11-24).
 11. **Panel para Filo** con rol operativo + **instructivo**.
 12. **Producción:** VPS, dominio, SSL, staging, backups, logs y diagnóstico bajo demanda.
 13. **Venta en almacén (POS)** en los 2 locales: registrar ventas del local en el mismo inventario, **comprobante de venta** propio (prefijo, garantía) y **reporte por canal** (web / AME-SHOW-ROOM / OUTLET-AME) → reemplaza a Vendty (2–4 semanas en paralelo tras el lanzamiento). *Decidido 2026-11-24: entra en la v1, dentro de los $2.000.000.*
+    **Cambio 2026-11-29 (Sebastian) — el POS se usa por membresía:** se **construye** dentro de los $2.000.000, pero su **uso** se activa con un interruptor que solo controla el administrador técnico y se cobra como **membresía: mensualidad $250.000 + X** mientras esté activo. Motivo: Vendty nunca dio API, por eso se construyó el inventario completo; con el POS todo queda en **un solo inventario** y Filo **deja de pagar Vendty**. Sin la membresía, el local sigue en Vendty y las ventas se cruzan a mano en las dos direcciones (web → Vendty y local → Bagisto). Condiciones: aviso previo para desactivarla, **los datos se conservan** y la tienda web sigue funcionando. ⚠️ **Requiere renegociar con Filo**: el 2026-11-19 aceptó $250.000/mes con "ventas del almacén" incluidas. X se fija por debajo de lo que Filo paga hoy por Vendty (dato pendiente).
 
 ## Puede esperar (v2+) — se cotiza aparte
 - Agente IA · Addi · factura electrónica DIAN (solo si se la exigen) · pauta digital.
@@ -45,10 +46,10 @@ Base técnica confirmada en la Prueba 1 (Bagisto 2.4 + MySQL 8, 2026-11-24).
 - **Fecha — entrega por etapas (decidido 2026-11-24), contando desde el anticipo:**
   - **Etapa 1 · Tienda vendiendo (semana 1):** tema básico con la marca, catálogo cargado desde Vendty, ficha con tallas, Wompi, checkout para Colombia, tienda en línea (Filo manda el link en vez del PDF).
   - **Etapa 2 · Completa (semana 2):** agotados visibles, guía de tallas, cupones + Google + exportar clientes, páginas, roles e instructivo.
-  - **Etapa 3 · Reemplazo de Vendty (semana 3):** POS en los 2 locales, comprobante, reporte por canal; Vendty en paralelo 2–4 semanas.
+  - **Etapa 3 · Reemplazo de Vendty (semana 3):** POS en los 2 locales, comprobante, reporte por canal; Vendty en paralelo 2–4 semanas. *(Desde 2026-11-29: se entrega construido y se activa con la membresía — ver punto 13.)*
   - Estimación base: ≈ 80–120 h. Registrar horas reales por bloque y ajustar el plazo al cerrar la Etapa 1 si la estimación fue optimista.
   - El diseño depende de las respuestas de Filo: cada ronda de ajustes que se demore corre la etapa.
-- Presupuesto: desarrollo $2.000.000 (anticipo $1.000.000) + mantenimiento $250.000/mes.
+- Presupuesto: desarrollo $2.000.000 (anticipo $1.000.000) + mantenimiento $250.000/mes. **Desde 2026-11-29 (por renegociar con Filo):** con el POS activo, membresía de **$250.000 + X**/mes.
 - **Hosting (decidido 2026-11-24):** lo paga **Filo aparte** (~$60.000/mes: VPS + dominio + backups), con **cuentas a su nombre**; Sebastian lo contrata, configura y le pasa el valor exacto del proveedor. El dominio siempre a nombre de Filo.
 - Tecnología: Laravel + Bagisto 2.4 + MySQL 8; Blade + CSS nativo + JS vanilla en lo propio; PHP 8.3+.
 - Terceros a nombre de Filo: Wompi, dominio, VPS.
@@ -82,3 +83,9 @@ Base técnica confirmada en la Prueba 1 (Bagisto 2.4 + MySQL 8, 2026-11-24).
 - Las 2 direcciones actuales de los locales (hay 3 registradas).
 - Contradicciones del Excel: precios (135k vs 210/230/250k), outlet "VARIOS", lote niño, otras categorías.
 - Cupones: ¿los maneja Filo o son servicio de Sebastian?
+- **Cuánto paga Filo al mes por Vendty** → para fijar la X de la membresía del POS (por debajo, para que ahorre).
+- **Cuántos pares vende al día en cada local** → para dimensionar el POS y el puente sin POS (pedido manual en el panel).
+
+## Historial de cambios
+- 2026-11-29: el POS se construye dentro de los $2.000.000 pero su uso pasa a **membresía ($250.000 + X)** con interruptor del administrador técnico; requiere renegociar con Filo lo aceptado el 2026-11-19. Motivo: Vendty sin API, un solo inventario, Filo deja de pagar Vendty.
+- 2026-11-24: brief aprobado (P1–P6); POS dentro de la v1.
