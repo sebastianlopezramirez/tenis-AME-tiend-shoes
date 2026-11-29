@@ -10,13 +10,15 @@ return [
     'checkout' => [
         'cart' => [
             'index' => [
-                'cart' => 'Carrito | AMÉ SHOW ROOM',   // título, descripción y palabras clave del carrito
+                // Título, descripción y migas de pan (routes/breadcrumbs.php usa la misma clave): sin la marca,
+                // para que la miga no diga "Inicio › Carrito | AMÉ SHOW ROOM" (T22). /checkout no se indexa.
+                'cart' => 'Carrito',
                 'bagisto' => 'AMÉ SHOW ROOM',           // nombre accesible del enlace del logo
             ],
         ],
         'onepage' => [
             'index' => [
-                'checkout' => 'Finalizar compra | AMÉ SHOW ROOM',
+                'checkout' => 'Finalizar compra',
                 'bagisto' => 'AMÉ SHOW ROOM',
             ],
         ],

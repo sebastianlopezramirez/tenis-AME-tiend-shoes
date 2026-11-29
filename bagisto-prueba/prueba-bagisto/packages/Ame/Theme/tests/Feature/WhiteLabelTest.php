@@ -61,9 +61,14 @@ it('uses the AMÉ favicon and title on the cart and checkout too (RF-11)', funct
     $html = $this->get(route('shop.checkout.cart.index'))->getContent();
 
     expect($html)
-        ->toMatch('#<title>\s*Carrito \| AMÉ SHOW ROOM\s*</title>#')
+        ->toMatch('#<title>\s*Carrito\s*</title>#')
         ->toMatch('#<link rel="icon" href="[^"]+/themes/shop/ame/images/favicon\.ico\?v=[0-9a-f]{8}"#');
 
     expect($this->get(route('shop.checkout.onepage.index'))->getContent())
-        ->toMatch('#<title>\s*Finalizar compra \| AMÉ SHOW ROOM\s*</title>#');
+        ->toMatch('#<title>\s*Finalizar compra\s*</title>#');
+});
+
+it('keeps the page names short in the breadcrumb (T22: the title text is reused there)', function () {
+    // routes/breadcrumbs.php builds "Inicio > Carrito > Finalizar compra" from the same translation keys.
+    expect($this->get(route('shop.checkout.onepage.index'))->getContent())->not->toContain('| AMÉ SHOW ROOM');
 });

@@ -29,6 +29,11 @@ App en `bagisto-prueba/prueba-bagisto` · Brief: `docs/brief.md` · Constitució
   - Admin Catalog Products = 95 ✅ / 4 ❌ (2026-11-26):
     - 2 × `SimpleTest` "validation error for weight" → **por diseño (D13)**: el peso dejó de ser obligatorio.
     - 2 × `ProductFlatDerivedColumnsTest` "category null" → **ya estaban** (siguen fallando sin nuestras migraciones).
+  - **Revisión T22 (2026-11-29, Spec 002 aplicada):**
+    - Core Unit = 111 ✓ / 2 ✗ → **los mismos 2** (el cambio a COP de la T09 no agregó fallos).
+    - FPC Unit = 24 ✓. FPC Feature = 82 ✓ / 5 ✗: 1 **por diseño** (`FullPageCacheConfigurationTest` espera su perfil; usamos `AmeCacheProfile`, que lo extiende) + 4 `Category/ProductCacheInvalidationTest` que **fallan igual sin el tema** (entorno de pruebas de Bagisto). En la tienda real guardar un producto **sí** borra de la caché su categoría, el inicio y la ficha (probado en desarrollo).
+    - Shop Feature = 670 ✓ / 29 ✗: 10 fallan en Bagisto limpio (sin tema ni migraciones AMÉ: direcciones con `\n`, impuestos del carrito, pedidos, comparar, RMA); 4 `CheckoutTest` **por diseño** (esperan 8 métodos de pago con PayPal Smart Button; está apagado, T19); el resto **por diseño** porque prueban vistas de Bagisto que el tema reemplaza (`HomePageTest`, `HeaderCategoriesTest`, `FooterCopyrightTest`, `MiniCartTest`, `ChannelVisibilityTest`, `ProductImageTemplateTest`); 2 `CartTest` con `QueryException` solo en la corrida completa (pasan solos: intermitentes).
+    - Cómo se separó: proveedor `Ame\Theme` apagado en `bootstrap/providers.php` + `down()` de las 4 migraciones del tema **solo en `prueba_bagisto_test`**, correr, y restaurar.
   - Un fallo que no esté en esta lista es nuevo: investigarlo antes de seguir.
 
 ## Estilo y convenciones
