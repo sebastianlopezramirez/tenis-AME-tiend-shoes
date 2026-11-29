@@ -1,14 +1,72 @@
 ---
 tipo: validacion
 spec: "002"
-estado: en curso
+estado: aprobada técnicamente · falta la aprobación de Filo
 creado: 2026-11-28
 ---
 # Validación — Spec 002 · Tema AMÉ
 
-> El recorrido RF por RF se completa en la **Fase 6**. Aquí ya queda la medición de rendimiento de la T21 (RF-13).
+Recorrido RF por RF con evidencia (Fase 6, 2026-11-29). Fuentes: suite `Ame` (**240 tests, 1.088 aserciones**, contra `prueba_bagisto_test`; 162 son del tema), Chrome real (360 / 320 / 1440 px), Lighthouse móvil en el entorno D13 y las **14 capturas** de `capturas/`. Commits del tema: `99ee7a2` → `43cc03a`. 0 archivos de `packages/Webkul` modificados.
 
-## RF-13 · Lighthouse móvil en entorno D13 (T21, 2026-11-28)
+## Veredicto
+**APROBADA TÉCNICAMENTE.** Los 13 requisitos se cumplen con evidencia. Antes de cerrar la spec falta **un solo criterio que no depende del código: que Filo apruebe cómo se ve en su celular**. Tres verificaciones quedan para cuando haya datos reales (no bloquean): LCP con fotos de Filo, INP de campo en producción y la decisión sobre la búsqueda "tenis".
+
+## Requisitos
+| RF | Qué exige | Evidencia | ✓ |
+|---|---|---|---|
+| RF-01 | Colores y letras del prototipo, modo claro | `BaseCssTest` (paleta como variables CSS; contraste AA calculado en 10 pares); `BrandAssetsTest` (Bebas Neue + DM Sans woff2 propias); capturas | ✅ |
+| RF-02 | Encabezado negro: logo nítido, Hombre · Mujer, buscador, cuenta, carrito con contador; menú de celular | `HeaderTest` (9 tests: logo sin salto, categorías del panel, buscador con etiqueta, cuenta y carrito accesibles, contador, botón de menú); `CartCountCacheTest` (el contador nunca es el de otro visitante); Chrome 360: menú abre y cierra con Escape | ✅ |
+| RF-03 | Cinta "Envíos a toda Colombia · El flete se paga al recibir" siempre arriba | `FooterTest` (cinta sobre el encabezado); `CheckoutBrandingTest` y `AccountBrandingTest` (también en carrito, checkout y cuenta); capturas | ✅ |
+| RF-04 | Pie negro: logo, Hombre/Mujer, 2 Instagram, WhatsApp configurable, frase, © AMÉ, sin Bagisto/Webkul | `FooterTest` (5 tests, incluido cambiar el WhatsApp con `AME_WHATSAPP` sin tocar código) | ✅ |
+| RF-05 | Inicio: logo + frase; hasta 4 en Lo nuevo / Tendencia / Más comprados; sección vacía no se muestra | `HomeHeroTest` (5) + `HomeSectionsTest` (5: interruptores del panel, mover entre secciones, máx. 4 = los mismos 4 de la API, más vendidos por pares vendidos, secciones vacías ocultas); captura `01-inicio` | ✅ |
+| RF-06 | Hombre / Mujer: activos en cuadrícula (2 en celular); filtros talla → marca → color → precio; talla CO | `CategoryPageTest` (mismos productos y orden que `/api/products`); `CategoryFiltersTest` (7: cada filtro = la API, orden, talla CO); `BaseCssTest` (2 por fila / 4 en escritorio); `ListingCacheTest`; también en la búsqueda (`SearchPageTest`) | ✅ |
+| RF-07 | Tarjeta: foto, nombre, precio; oferta = lista tachada + oferta | `CategoryPageTest` (foto, nombre, precio, enlace); `ProductPageTest` › bloque de precio (`<del>` con "Antes" para lectores de pantalla) — el mismo componente `<x-ame::price>` de la tarjeta | ✅ |
+| RF-08 | Ficha: nombre como h1, foto, precio (u oferta), talla CO, aviso de flete junto al precio, agregar al carrito | `ProductPageTest` (6 + precio COP "$ 230.000"); `AddToCartTest` (4: talla elegida al carrito, sin talla no deja, contador); Chrome: agregar al carrito → "¡Listo!" | ✅ |
+| RF-09 | Sin foto → imagen AMÉ de reemplazo (nunca la de Bagisto) | `PlaceholderImageTest` (5: ficha, API, carrito de Bagisto; vuelve a la de Bagisto con el tema de fábrica) | ✅ |
+| RF-10 | Carrito y checkout con identidad AMÉ (componentes de Bagisto); aviso de flete en el carrito | `CheckoutBrandingTest` (5); Chrome: compra de la ficha al checkout con Vue de Bagisto funcionando; capturas `05-carrito`, `06-checkout` | ✅ |
+| RF-11 | Ninguna página muestra Bagisto/Webkul (nombre, logo, textos, favicon); título sin "guayos" | `WhiteLabelTest` (8), `AccountBrandingTest` (13, T23), `ChannelLogoTest` (5, T25: correos), `SearchPageTest` (T26); **barrido de las 48 páginas GET** de la T22 (0 menciones). Ver "Lo que sigue con aspecto Bagisto" abajo | ✅ |
+| RF-12 | Inicio, categoría, ficha: título y descripción propios, un h1; título del inicio exacto; ficha con datos para buscadores | `HomeHeroTest` (título y descripción exactos), `CategoryPaginationSeoTest` (7), `ProductSeoTest` (5: JSON-LD con precio COP y disponibilidad), `RobotsSitemapTest` (7); **Lighthouse SEO 100** en las 3 páginas | ✅ |
+| RF-13 | Celular: Lighthouse ≥ 90, LCP < 2,5 s, CLS < 0,1, INP < 200 ms, contraste AA | Lighthouse móvil D13 (mediana de 3): **rendimiento 100 / 99 / 100, accesibilidad 100, SEO 100, LCP 1,5–1,6 s, CLS 0**, también con foto (T24); contraste AA en `BaseCssTest`. INP: TBT 0–100 ms en laboratorio (indicador); el INP real se mide en producción | ✅ |
+
+## Casos límite
+| Caso | Evidencia | ✓ |
+|---|---|---|
+| Inicio sin productos marcados ni vendidos → solo encabezado, cinta, accesos y pie | `HomeSectionsTest` (secciones vacías no se pintan); visto en desarrollo: "Más comprados" desapareció al apagar la Prueba 1 | ✅ |
+| Nombre largo → elipsis en la tarjeta, completo en la ficha | `ame.css`: `.ame-card__name` con `-webkit-line-clamp: 2`; la ficha lo pone entero en el `h1` (`ProductPageTest`) | ✅ (revisado en código) |
+| Producto con una sola talla | Jordan Retro 1 Dorado: la ficha muestra 1 botón (Chrome, T24) | ✅ |
+| Tallas sin stock → no se muestran (como Bagisto) | Las tallas salen de `ConfigurableOption::getAllowedVariants()` de Bagisto, que solo incluye variantes `isSaleable()` (línea 53); Gazelle: 4 variantes con stock = 4 botones | ✅ (revisado en código, sin test propio) |
+| 320 px y 1440 px sin desborde | Chrome 2026-11-29: inicio, Hombre, Mujer, ficha, búsqueda, login y carrito → 0 desbordes, 0 errores JS en ambos anchos | ✅ |
+
+## Criterios de aceptación
+- [x] Ninguna señal de Bagisto/Webkul en inicio, Hombre, ficha, carrito y checkout (y además login, registro, contraseña, búsqueda y correos).
+- [x] El aviso de flete aparece en la cinta, la ficha y el carrito (y en el checkout).
+- [x] Prender "Nuevo" o "Destacado" lo pone en su sección del inicio; apagarlo lo quita (`HomeSectionsTest`).
+- [x] Un producto activo sin foto se ve con la imagen AMÉ (`PlaceholderImageTest`).
+- [x] Lighthouse móvil ≥ 90 (rendimiento, accesibilidad, SEO) en inicio, Hombre y ficha; LCP < 2,5 s; CLS < 0,1.
+- [ ] **Filo aprueba cómo se ve en su celular.** → enviarle las capturas de `capturas/` (o un enlace de prueba) y anotar aquí su respuesta.
+
+## Cambios durante la implementación (Fase 7)
+| Tarea | Motivo | Resultado |
+|---|---|---|
+| T23 | Sebastian vio "Velocity", "© Webkul" y login social en `/customer/login` | Login, registro, olvido y restablecer con identidad AMÉ; login social apagado |
+| T24 | No se puede esperar las fotos de Filo | 2 pares de prueba con foto generada (sin marca); Lighthouse con foto = 100 |
+| T25 | Hallazgo de la T22: correos con el logo "Velocity" | Logo y favicon AMÉ del canal (solo llena lo vacío) |
+| T26 | Pedido de Sebastian: la búsqueda conservaba el aspecto de Bagisto | Búsqueda propia sin Vue, mismos resultados que la API, fuera de la caché |
+
+## Lo que sigue con aspecto Bagisto (sin su nombre ni su logo) → Etapa 2
+Contacto, comparar, página 404, páginas informativas (CMS, con texto de ejemplo) y "Mi cuenta" por dentro (pedidos, direcciones). Todas ya llevan el logo y el favicon AMÉ (T25) y ninguna nombra a Bagisto (barrido T22).
+
+## Pendientes que no bloquean
+1. **Aprobación de Filo** en su celular (único criterio abierto).
+2. **LCP con fotos reales** de Hombre y ficha (la foto de prueba viajó con 3–5 KB; estimado con foto real 1,8–1,9 s).
+3. **INP de campo** en Google Search Console al publicar.
+4. **Decisión: búsqueda "tenis"** da 0 resultados (ningún nombre lo contiene; igual en Bagisto) → tratarla como "todo el catálogo" o agregar la palabra al importar.
+5. **Lista de despliegue:** HTTPS + HTTP/2, `Cache-Control` de 1 año para `/themes/shop/ame/`, `APP_NAME="AMÉ SHOW ROOM"`, `MAIL_FROM_NAME`, correo de contacto real en Configuración › Correos (hoy "contact@example.com"), hostname del canal, WhatsApp de AMÉ en `AME_WHATSAPP`, enviar `/sitemap.xml` a Search Console.
+6. **Datos de desarrollo de la validación** (revertir antes de importar datos reales): `tools/fotos_prueba_t24.php revertir` y `tools/inicio_demo_t22.php revertir`.
+
+---
+
+## Anexo · RF-13 · Lighthouse móvil en entorno D13 (T21, 2026-11-28)
 **Entorno:** sitio Herd `http://ame-medicion.test` (nginx con gzip), `APP_ENV=production`, `APP_DEBUG=false`, `php artisan optimize`, caché de páginas limpia y calentada con una visita. Lighthouse 12.8.2, móvil (Moto G Power simulado, 4G lenta), **3 corridas por página, se reporta la mediana**. Script: `%TEMP%\ame-d13-full.ps1` (respalda y restaura `.env`); lector: `%TEMP%\ame-lh-leer.ps1`.
 
 | Página | Rend. (3 corridas) | Acces. | B. prác. | SEO | FCP | LCP | CLS | TBT | Peso | Servidor |
