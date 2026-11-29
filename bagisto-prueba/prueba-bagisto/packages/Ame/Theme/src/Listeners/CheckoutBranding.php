@@ -20,6 +20,16 @@ class CheckoutBranding
     /** Pages that use Bagisto's layout and must look AMÉ. */
     public const ROUTES = ['shop.checkout.cart.index', 'shop.checkout.onepage.index', 'shop.checkout.onepage.success'];
 
+    /**
+     * T23 (Fase 7): the customer's sign-in, sign-up, forgot and reset password pages. Bagisto renders them
+     * without its header, so the AMÉ band goes in the layout's content.before hook (fires once; the sign-up
+     * page fires its own "logo.before" hook twice and never "logo.after").
+     */
+    public const ACCOUNT_ROUTES = [
+        'shop.customer.session.index', 'shop.customers.register.index',
+        'shop.customers.forgot_password.create', 'shop.customers.reset_password.create',
+    ];
+
     /** @var array<string, string> Bagisto hook => AMÉ template */
     public const HOOKS = [
         'bagisto.shop.layout.head.after' => 'ame::checkout.head',
@@ -29,7 +39,14 @@ class CheckoutBranding
         'bagisto.shop.checkout.onepage.header.after' => 'ame::checkout.header-after',
         'bagisto.shop.checkout.cart.summary.proceed_to_checkout.before' => 'ame::checkout.freight-notice',
         'bagisto.shop.checkout.onepage.summary.grand_total.after' => 'ame::checkout.freight-notice',
+        'bagisto.shop.layout.content.before' => 'ame::account.header',
     ];
+
+    /** @return array<int, string> every Bagisto page that gets the AMÉ fonts, favicon and ame-checkout.css */
+    public static function brandedRoutes(): array
+    {
+        return [...self::ROUTES, ...self::ACCOUNT_ROUTES];
+    }
 
     public static function register(): void
     {

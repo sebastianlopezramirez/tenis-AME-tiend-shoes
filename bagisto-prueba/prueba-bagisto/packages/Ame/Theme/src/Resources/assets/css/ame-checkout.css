@@ -17,6 +17,13 @@ main#main { background: var(--bg) !important; }
 .ame-co-base a:has(> img[width="131"]) { display: none; } /* logo "Velocity" de Bagisto */
 .ame-co-base > div > div { border: 0 !important; padding-top: .75rem !important; padding-bottom: .25rem !important; justify-content: flex-end; }
 
+/* ---------- Páginas de cuenta (T23): login, registro, olvido, restablecer ---------- */
+.ame-co-bar__back { color: var(--band-text); font-size: .9rem; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.ame-co-bar__back:hover { color: #FFFFFF; }
+#main a:has(> img[width="131"][height="29"]) { display: none; } /* logo "Velocity" encima del formulario */
+#main > .container { margin-top: 2rem !important; }
+#main .rounded-xl.border { background: var(--card-bg); border-color: var(--border) !important; }
+
 /* ---------- Botones de Bagisto con el estilo AMÉ ---------- */
 .primary-button {
     background: var(--btn-add) !important; border-color: var(--btn-add) !important; color: #FFFFFF !important;

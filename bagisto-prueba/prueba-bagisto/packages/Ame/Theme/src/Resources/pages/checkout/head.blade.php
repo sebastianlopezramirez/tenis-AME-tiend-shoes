@@ -1,5 +1,5 @@
-{{-- AMÉ en el <head> de Bagisto, solo en carrito, checkout y confirmación (RF-10, D2): fuentes AMÉ + ame-checkout.css. --}}
-@if (request()->routeIs(\Ame\Theme\Listeners\CheckoutBranding::ROUTES))
+{{-- AMÉ en el <head> de Bagisto, solo en carrito, checkout, confirmación y páginas de cuenta (RF-10, RF-11, D2): fuentes AMÉ + ame-checkout.css. --}}
+@if (request()->routeIs(\Ame\Theme\Listeners\CheckoutBranding::brandedRoutes()))
 @php($asset = \Ame\Theme\Support\ThemeAsset::class)
 {{-- Declared after Bagisto's favicon: browsers use the last matching icon. --}}
 <link rel="icon" href="{{ $asset::url('images/favicon.ico') }}" sizes="48x48">

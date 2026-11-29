@@ -21,4 +21,25 @@ return [
             ],
         ],
     ],
+
+    // T23 (Fase 7): login, registro, olvido y restablecer contraseña.
+    'customers' => [
+        'login-form' => [
+            'bagisto' => 'AMÉ SHOW ROOM',
+            'footer' => '© :current_year AMÉ SHOW ROOM · Envigado, Colombia',
+        ],
+        'signup-form' => [
+            'bagisto' => 'AMÉ SHOW ROOM',
+            'footer' => '© :current_year AMÉ SHOW ROOM · Envigado, Colombia',
+        ],
+        'forgot-password' => [
+            'bagisto' => 'AMÉ SHOW ROOM',
+            'footer' => '© :current_year AMÉ SHOW ROOM · Envigado, Colombia',
+        ],
+        'reset-password' => [
+            'bagisto' => 'AMÉ SHOW ROOM',
+            'footer' => '© :current_year AMÉ SHOW ROOM · Envigado, Colombia',
+            'page-title' => 'Restablecer contraseña', // Bagisto no la trae en español: mostraba la clave cruda
+        ],
+    ],
 ];

@@ -59,7 +59,8 @@ it('brands the checkout the same way, with the freight notice in its summary (RF
 });
 
 it('does not touch other Bagisto pages, and own pages still have no Vue (D2)', function () {
-    expect($this->get(route('shop.customer.session.index'))->getContent())->not->toContain('ame-checkout.css');
+    // The account pages are branded since T23 (AccountBrandingTest); contact is still Bagisto's own.
+    expect($this->get(route('shop.home.contact_us'))->getContent())->not->toContain('ame-checkout.css');
 
     expect($this->get('/'.StoreProducts::AF1)->getContent())
         ->not->toContain('ame-checkout.css')
