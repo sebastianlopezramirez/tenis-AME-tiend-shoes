@@ -7,7 +7,9 @@
 
 namespace Ame\Theme\Providers;
 
+use Ame\Theme\Console\FiloUserCommand;
 use Ame\Theme\Http\Controllers\SitemapController;
+use Ame\Theme\Http\Middleware\AmeBouncer;
 use Ame\Theme\Http\Middleware\RemovePlatformSignature;
 use Ame\Theme\Listeners\CheckoutBranding;
 use Ame\Theme\Support\AmeCacheProfile;
@@ -18,6 +20,7 @@ use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
 use Webkul\Product\ProductImage;
 use Webkul\Shop\Http\Controllers\SitemapController as BagistoSitemapController;
+use Webkul\User\Http\Middleware\Bouncer as BagistoBouncer;
 
 /**
  * D1: registers the "ame" shop theme. Bagisto looks for every shop view in the active
@@ -36,6 +39,9 @@ class ThemeServiceProvider extends ServiceProvider
 
         // T20 / D12: robots.txt and sitemap.xml of the store (same routes, our controller).
         $this->app->bind(BagistoSitemapController::class, SitemapController::class);
+
+        // Spec 003 · T04 / D9: the product form may read the category tree without the categories permission.
+        $this->app->bind(BagistoBouncer::class, AmeBouncer::class);
 
         // The header cart counter is personal: never serve it from another visitor's cached page.
         $this->app['config']->push('responsecache.replacers', CartCountReplacer::class);
@@ -60,6 +66,11 @@ class ThemeServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->loadMigrationsFrom(dirname(__DIR__).'/Database/Migrations');
+
+        // Spec 003 · T03: Filo's admin user when his e-mail arrives after the deploy.
+        if ($this->app->runningInConsole()) {
+            $this->commands([FiloUserCommand::class]);
+        }
 
         // <x-ame::layout>, <x-ame::…>: anonymous Blade components of the theme (D2).
         Blade::anonymousComponentPath(dirname(__DIR__).'/Resources/components', 'ame');

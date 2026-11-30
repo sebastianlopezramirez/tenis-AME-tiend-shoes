@@ -17,4 +17,11 @@ return [
 
     // Frase de marca: inicio y pie (RF-04, RF-05).
     'phrase' => 'Para que AMÉS cada par',
+
+    // Usuario de Filo en el panel (Spec 003 · D2). Sin correo, la migración crea solo el rol.
+    // Nunca se guarda una clave: Filo pone la suya con "¿Olvidó su contraseña?".
+    'panel' => [
+        'filo_email' => env('AME_FILO_EMAIL'),
+        'filo_nombre' => env('AME_FILO_NOMBRE', 'Filo'),
+    ],
 ];
