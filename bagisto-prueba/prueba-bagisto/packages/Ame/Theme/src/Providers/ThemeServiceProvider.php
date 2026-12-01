@@ -85,7 +85,9 @@ class ThemeServiceProvider extends ServiceProvider
         // Spec 003 · RF-06: AMÉ look of the admin panel through its view hooks (D4).
         AdminBranding::register();
 
-        // RF-11: our lang/vendor/shop/es/*.php replace a few Bagisto texts (titles, logo labels).
+        // RF-11: our lang/vendor/{shop,admin}/es/*.php replace a few Bagisto texts. The same path also serves
+        // lang/es.json (Laravel reads JSON from every translation path) for texts Bagisto prints as plain JSON
+        // keys, e.g. @lang('Order Items') (Spec 003 · T10).
         $this->callAfterResolving('translation.loader', function ($loader) {
             $loader->addPath(dirname(__DIR__).'/Resources/lang');
         });

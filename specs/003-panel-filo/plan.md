@@ -77,7 +77,24 @@ Además, un *listener* de `RouteMatched` responde **401** en `admin.help.index` 
 **D9 · Árbol de categorías para el formulario de producto (T04, decisión de Sebastian).** `Http\Middleware\AmeBouncer` extiende el `Bouncer` de Bagisto (binding en el provider, Webkul sin tocar) y deja pasar `admin.catalog.categories.tree` y `.search` (solo lectura) a quien tenga `catalog.products.edit` o `.create`. Todo lo demás lo decide Bagisto.
 - *Por qué:* sin el árbol, Bagisto borra las categorías del producto al guardar (`AbstractType::update` → `sync([])`). *Cómo medirlo:* `PanelAccessTest` (árbol 200 para Filo; pantalla/crear/guardar categorías 401; rol sin productos 401) + mutación + `tools/verificar_panel_filo.php`. *Si falla* (una actualización de Bagisto cambia `checkIfAuthorized`): la prueba lo detecta.
 
+## Barrido de textos de Filo (T10, 2026-11-30)
+Recorrido en navegador real como Filo (`%TEMP%\ame-shot\panel-textos.js`): panel, productos, editar producto, pedidos, un pedido, envíos y "Mi cuenta" → 7 pantallas 200, ~430 textos visibles (texto, `placeholder`, `title`, `aria-label`) leídos uno por uno.
+
+| Texto que ve Filo | Dónde | Qué se hizo |
+|---|---|---|
+| "Order Items (1)" | Pedido | **Corregido** → "Artículos del pedido" (`lang/es.json`: Bagisto lo imprime como clave JSON `@lang('Order Items')` y no trae `es.json`) |
+| ":qty Cantidad" | Editar producto › Variantes | **Corregido** → "Imagen del producto" (error del archivo es de Bagisto en `configurable.image-placeholder`; en inglés dice "Product Image") |
+| "Desactivar" (estado) | Productos | **Corregido en la T06** → "Inactivo" |
+| "Processing", "Pending"… | Pedido › Información, notificaciones, "Pedidos de hoy", envíos | **Backlog (decisión de Sebastian):** están escritos en inglés en el modelo `Order` de Bagisto (`$statusLabel`), no en una traducción; arreglarlo es reemplazar el modelo con Concord (`AmeOrder`) |
+| "Cash On Delivery", "Money Transfer", "Free Shipping - Free Shipping" | Pedidos, pedido | **Otra spec:** son los nombres configurados de los métodos de pago y envío (también los ve el cliente) → specs de Wompi y de envío ("Envío por Interrapidísimo") |
+| "Clear formatting", "Source code"… | Editar producto › Descripción | **Backlog:** botones del editor TinyMCE (librería externa con su propio paquete de idioma) |
+| "Variant 5 10", "NIKE-AF1-H-PRUEBA…" | Panel, pedido | **No es texto del panel:** datos del producto de la Prueba 1 (se revierte antes de importar datos reales) |
+| "Umbral de Stock", "Productos de upsell", "RMA", "Facturas Impagadas", "15:38:33 p. m." | Varias | Se entienden → **instructivo** de Filo |
+
+**D9 en navegador real:** Filo abre el producto 10 (Adidas Adistar, categoría Hombre), el formulario carga 2 casillas con Hombre marcada, guarda → "Producto actualizado exitosamente" y en la base sigue en la categoría 2; 0 respuestas 401, 0 errores JS.
+
 ## Ajustes durante la implementación
+- **T10:** `addJsonPath()` sobraba: en Laravel 12 `addPath()` ya sirve también los JSON de esa carpeta (la mutación que lo quitaba sobrevivía); se dejó solo `addPath()` con el comentario, y la prueba protege `es.json`.
 - **T09 (D5, D7):** el correo de restablecer del panel no tiene pie "Desarrollado por Bagisto": su pie es `emails.thanks` ("Si necesitas ayuda, contáctanos en {correo del administrador}"). `footer.copy-right` no lo usa ninguna vista de Bagisto → se quitó de `lang/vendor/admin/es/app.php`. El correo de contacto que aparece es `emails.configure.email_settings.admin_email` (hoy `contact@example.com`), el mismo que recibe los avisos de pedidos: se define con Filo en el despliegue. En pruebas, `.env.testing` trae `APP_NAME=Bagisto` / `MAIL_FROM_NAME=Shop`: el remitente real se verifica en desarrollo.
 - **T08 (D6):** el 401 de `admin.help.index` lo da `AmeBouncer` (`ALL_ROLE_ONLY_ROUTES`), no un listener de `RouteMatched`. Bagisto solo llama `checkIfAuthorized()` para roles que no son `all`, así que Sebastian conserva "Ayuda y recursos" por diseño, y los permisos del panel quedan en un solo lugar. El CSS que oculta es `ame-admin-filo.css`, en línea solo para esos roles.
 - **T07 · caché de ajustes de Bagisto (importante para despliegues):** `config/repository.php` guarda en caché **7 días** las lecturas de `CoreConfigRepository`, `ChannelRepository`, `CurrencyRepository`, `LocaleRepository` y países; solo se limpian al guardar desde el panel. Una migración que escribe esas tablas con `DB::table` debe llamar `Webkul\Core\Helpers\CacheGeneration::bump(<Repositorio>::class)` (lo hace `…100003_ame_admin_logo`). Las migraciones de la Spec 002 (tema y logo del canal, moneda COP, login social) no lo hacen: en una instalación nueva no importa (caché vacía), pero **en la lista de despliegue va `php artisan cache:clear` después de `migrate`**.

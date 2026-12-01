@@ -54,6 +54,21 @@ it('names the product status "Inactivo", next to "Activo" (RF-10)', function () 
         ->and(trans('admin::app.catalog.products.index.datagrid.active', [], 'es'))->toBe('Activo');
 });
 
+/*
+ * T10 / RF-10: what the walk-through of Filo's screens found (plan.md has the full list).
+ */
+it('translates "Order Items", which Bagisto prints as a JSON key no es.json has (RF-10)', function () {
+    // sales/orders/view.blade.php: @lang('Order Items') ({{ count($order->items) }})
+    expect(trans('Order Items', [], 'es'))->toBe('Artículos del pedido');
+});
+
+it('fixes the variant image label, which Bagisto\'s Spanish file has as ":qty Cantidad" (RF-10)', function () {
+    // English: "Product Image". The Spanish file reuses the quantity text by mistake, so Filo sees ":qty Cantidad".
+    expect(trans('admin::app.catalog.products.edit.types.configurable.image-placeholder', [], 'es'))
+        ->toBe('Imagen del producto')
+        ->and(trans('admin::app.catalog.products.edit.types.configurable.qty', ['qty' => 3], 'es'))->toBe('3 Cantidad');
+});
+
 it('leaves every other text of the panel as Bagisto has it', function () {
     expect(trans('admin::app.catalog.products.index.datagrid.edit', [], 'es'))->toBe('Editar')
         ->and(trans('admin::app.users.sessions.title', [], 'es'))->not->toBe('admin::app.users.sessions.title');

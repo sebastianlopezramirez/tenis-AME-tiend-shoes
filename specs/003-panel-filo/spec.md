@@ -3,9 +3,9 @@ tipo: spec
 spec: "003"
 nombre: Panel de Filo (rol + marca AMÉ en el panel)
 objetivo: Que Filo maneje productos, pedidos y envíos en un panel con la marca AMÉ, sin ver ni tocar lo estructural, mientras Sebastian conserva todo Bagisto
-fase: 4
-fase_nombre: Tareas
-estado: plan aprobado · 12 tareas en revisión
+fase: 5
+fase_nombre: Implementar
+estado: implementada (12/12) · sigue la Fase 6 (Validar)
 aprobado: 2026-11-30
 etapa: 1
 entrega: Etapa 1 · tienda vendiendo

@@ -49,6 +49,15 @@ return [
                     'disable' => 'Inactivo',
                 ],
             ],
+
+            // T10: Bagisto's Spanish file has ":qty Cantidad" here (the English is "Product Image").
+            'edit' => [
+                'types' => [
+                    'configurable' => [
+                        'image-placeholder' => 'Imagen del producto',
+                    ],
+                ],
+            ],
         ],
     ],
 ];
