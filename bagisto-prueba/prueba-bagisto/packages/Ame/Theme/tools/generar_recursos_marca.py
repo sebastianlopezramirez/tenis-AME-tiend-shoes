@@ -2,11 +2,13 @@
 AMÉ SHOW ROOM — Genera los recursos de marca del tema (Spec 002 · T05, D4, D5).
 
 Uso (desde packages/Ame/Theme):   python tools/generar_recursos_marca.py
+                                  python tools/generar_recursos_marca.py panel   (solo el logo del panel, Spec 003)
 Requiere: Python 3 + Pillow (solo en la máquina de desarrollo; no es dependencia de la tienda).
 Salida:   src/Resources/assets/images/*  y  src/Resources/assets/fonts/*
 Después:  php artisan vendor:publish --tag=ame-theme-assets --force
 """
 import re
+import sys
 import urllib.request
 from pathlib import Path
 
@@ -14,6 +16,7 @@ from PIL import Image
 
 BASE = Path(__file__).resolve().parent.parent
 SOURCE_LOGO = BASE / 'tools' / 'fuentes' / 'logo-ame.jpeg'
+SOURCE_LOGO_LIGHT = BASE / 'tools' / 'fuentes' / 'logo-ame-fondo-claro.png'  # black letters, for white backgrounds
 IMAGES = BASE / 'src' / 'Resources' / 'assets' / 'images'
 FONTS = BASE / 'src' / 'Resources' / 'assets' / 'fonts'
 
@@ -73,6 +76,58 @@ def favicons(source):
     square.save(IMAGES / 'favicon.ico', sizes=[(16, 16), (32, 32), (48, 48)])
 
 
+PANEL_HEIGHT = 80   # Bagisto's admin header draws the logo 40 px tall (h-10): 2x for sharp screens
+WHITE_LEVEL = 235   # a pixel this bright on every channel counts as background white
+
+
+def admin_logo():
+    """Logo del panel de administración (Spec 003 · T05, D3): letras negras para la cabecera blanca.
+
+    EVERY white pixel becomes transparent: the white panel behind the drawing, the inside of A / O / R and
+    the light texture of the letters. Checked in T05: only removing the white connected to the border left
+    the inside of the "A" opaque white, a black triangle once the dark mode inverts it (D4). Making the
+    texture transparent changes nothing visible: on the white header it shows white as before, and in
+    dark mode the panel's gray (#111827) shows where the inverted white would have been black.
+    """
+    src = Image.open(SOURCE_LOGO_LIGHT).convert('RGBA')
+    white = Image.new('RGBA', src.size, (255, 255, 255, 255))
+    img = Image.alpha_composite(white, src)  # transparent corners → white first, then every white → clear
+    px = img.load()
+    w, h = img.size
+
+    for y in range(h):
+        for x in range(w):
+            r, g, b, _ = px[x, y]
+            if min(r, g, b) > WHITE_LEVEL:
+                px[x, y] = (255, 255, 255, 0)
+
+    # T07 (Sebastian): without the "Sneakers" line, unreadable at the 40 px of the header. The drawing has
+    # 4 horizontal bands split by empty rows: accent of the É · AMÉ · SHOW ROOM · Sneakers. Keep the first 3.
+    alpha_px = img.getchannel('A').load()
+    bands, start = [], None
+    for y in range(h + 1):
+        has_ink = y < h and any(alpha_px[x, y] for x in range(w))
+        if has_ink and start is None:
+            start = y
+        if not has_ink and start is not None:
+            bands.append((start, y - 1))
+            start = None
+    if len(bands) != 4:
+        raise SystemExit(f'logo-ame-fondo-claro.png: esperaba 4 franjas (tilde, AMÉ, SHOW ROOM, Sneakers) y hay {len(bands)}')
+    img = img.crop((0, 0, w, bands[2][1] + 1))
+    h = img.height
+
+    left, top, right, bottom = img.getchannel('A').getbbox()
+    pad = round((bottom - top) * PADDING)
+    img = img.crop((max(left - pad, 0), max(top - pad, 0), min(right + pad, w), min(bottom + pad, h)))
+    img = img.resize((round(img.width * PANEL_HEIGHT / img.height), PANEL_HEIGHT), Image.Resampling.LANCZOS)
+
+    # Resizing blends edge pixels: make the nearly transparent ones fully transparent (clean corners).
+    alpha = img.getchannel('A').point(lambda a: 0 if a < 8 else a)
+    img.putalpha(alpha)
+    img.quantize(colors=64, method=Image.Quantize.FASTOCTREE).save(IMAGES / 'logo-panel.png', optimize=True)
+
+
 # Google Fonts serves woff2 only to modern browsers.
 UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36'
 FONT_FAMILIES = {
@@ -97,6 +152,13 @@ if __name__ == '__main__':
     IMAGES.mkdir(parents=True, exist_ok=True)
     FONTS.mkdir(parents=True, exist_ok=True)
 
+    if sys.argv[1:] == ['panel']:
+        admin_logo()
+        f = IMAGES / 'logo-panel.png'
+        print(f'{f.relative_to(BASE)}  {f.stat().st_size / 1024:.1f} KB')
+        sys.exit(0)
+
+    admin_logo()
     source = clean_black(Image.open(SOURCE_LOGO).convert('RGB'))
     logos(crop_to_logo(source))
     channel_logo(crop_to_logo(source))

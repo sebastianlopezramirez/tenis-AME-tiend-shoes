@@ -1,0 +1,7 @@
+/* AMÉ SHOW ROOM — panel de administración (Spec 003 · D4). Va en línea en el <head> del panel. */
+
+/* Modo oscuro: Bagisto usa UNA sola imagen de logo. Invertir pasa las letras negras a blanco y girar
+   el tono 180° devuelve el rojo de las líneas a rojo. El fondo del logo ya es transparente (T05). */
+html.dark img[src*="configuration/ame/logo-panel"] {
+    filter: invert(1) hue-rotate(180deg);
+}

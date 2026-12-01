@@ -1,0 +1,14 @@
+/* AMÉ SHOW ROOM — solo para roles sin todos los permisos, como el de Filo (Spec 003 · D6, RF-08).
+   Solo oculta: el bloqueo real de admin/help es el 401 de AmeBouncer. */
+
+/* "Ayuda y recursos" (publicidad de Bagisto, barra lateral y menú del celular): el bloque del enlace
+   y la línea divisoria que va justo antes, para que no quede una línea huérfana. */
+div:has(> a[href$="/admin/help"]),
+div:has(+ div > a[href$="/admin/help"]) {
+    display: none;
+}
+
+/* Menú de perfil: la fila con el logo de Bagisto y "Versión : v2.4.14". */
+div:has(> img[src*="logo/bagisto.png"]) {
+    display: none;
+}

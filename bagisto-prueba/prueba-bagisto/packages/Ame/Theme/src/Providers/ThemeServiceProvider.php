@@ -11,6 +11,7 @@ use Ame\Theme\Console\FiloUserCommand;
 use Ame\Theme\Http\Controllers\SitemapController;
 use Ame\Theme\Http\Middleware\AmeBouncer;
 use Ame\Theme\Http\Middleware\RemovePlatformSignature;
+use Ame\Theme\Listeners\AdminBranding;
 use Ame\Theme\Listeners\CheckoutBranding;
 use Ame\Theme\Support\AmeCacheProfile;
 use Ame\Theme\Support\AmeProductImage;
@@ -80,6 +81,9 @@ class ThemeServiceProvider extends ServiceProvider
 
         // RF-10: AMÉ identity on Bagisto's cart and checkout through its view hooks (D2).
         CheckoutBranding::register();
+
+        // Spec 003 · RF-06: AMÉ look of the admin panel through its view hooks (D4).
+        AdminBranding::register();
 
         // RF-11: our lang/vendor/shop/es/*.php replace a few Bagisto texts (titles, logo labels).
         $this->callAfterResolving('translation.loader', function ($loader) {

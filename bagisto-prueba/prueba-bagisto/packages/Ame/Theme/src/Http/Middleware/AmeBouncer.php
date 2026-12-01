@@ -27,8 +27,21 @@ class AmeBouncer extends Bouncer
         'admin.catalog.categories.search',
     ];
 
+    /**
+     * Spec 003 · T08 (RF-08, D6): routes Bagisto opens to every admin ("UNRESTRICTED_ROUTES") that only a role
+     * with every permission keeps. "Ayuda y recursos" is Bagisto's advertising. Bagisto only asks this method
+     * for roles that are not "all", so Sebastian keeps it by design.
+     */
+    public const ALL_ROLE_ONLY_ROUTES = [
+        'admin.help.index',
+    ];
+
     public function checkIfAuthorized()
     {
+        if (in_array(Route::currentRouteName(), self::ALL_ROLE_ONLY_ROUTES, true)) {
+            abort(401, 'This action is unauthorized.');
+        }
+
         if (
             in_array(Route::currentRouteName(), self::PRODUCT_FORM_ROUTES, true)
             && (bouncer()->hasPermission('catalog.products.edit') || bouncer()->hasPermission('catalog.products.create'))
