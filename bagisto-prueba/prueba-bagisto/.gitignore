@@ -45,3 +45,10 @@ skills-lock.json
 /vendor
 yarn.lock
 yarn-error.log
+
+# Herd/Valet local — rutas absolutas de la máquina de desarrollo
+/public/.user.ini
+
+# Respaldos de base de datos — nunca al repositorio
+/respaldos/
+*.sql

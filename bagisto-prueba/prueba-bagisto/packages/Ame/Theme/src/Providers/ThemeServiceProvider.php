@@ -41,6 +41,9 @@ class ThemeServiceProvider extends ServiceProvider
         // wompi config (keys from .env — never committed to VCS).
         $this->mergeConfigFrom(dirname(__DIR__).'/Config/wompi.php', 'wompi');
 
+        // Registrar el carrier propio de AMÉ (flete pago al recibir, $0 en sistema).
+        $this->mergeConfigFrom(dirname(__DIR__).'/Config/carriers.php', 'carriers');
+
         // Registrar Wompi en el registry de métodos de pago de Bagisto.
         // La clase Payment::getPaymentMethods() lee de config('payment_methods').
         $this->mergeConfigFrom(dirname(__DIR__).'/Config/payment-methods.php', 'payment_methods');
@@ -115,6 +118,13 @@ class ThemeServiceProvider extends ServiceProvider
 
         // ── Wompi Colombia: /wompi/pagar · /wompi/retorno · /wompi/webhook ────
         $this->loadRoutesFrom(dirname(__DIR__).'/Routes/wompi.php');
+
+        // ── Envío: solo el carrier propio de AMÉ (flete pago al recibir) ────
+        // Desactivamos los carriers nativos de Bagisto para que el checkout
+        // muestre únicamente nuestro aviso y no las tarjetas de selección.
+        $this->app['config']->set('carriers', [
+            'transportadora' => config('carriers.transportadora'),
+        ]);
 
         // ── Pasarelas activas: solo Wompi y pago en efectivo ─────────────────
         // Payment::getPaymentMethods() itera config('payment_methods').
