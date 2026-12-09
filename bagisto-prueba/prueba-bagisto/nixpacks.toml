@@ -1,43 +1,13 @@
-# Configuración de Nixpacks para Railway
-# AMÉ SHOW ROOM · Bagisto 2.4.14 · PHP 8.3 · Laravel 12
-#
-# Railway detecta automáticamente Laravel vía Nixpacks.
-# Este archivo sobreescribe la detección automática para:
-# - Fijar PHP 8.3 (compatible con Bagisto 2.4.x)
-# - Instalar extensiones necesarias
-# - Definir el comando de inicio
-
 [phases.setup]
-nixPkgs = [
-    "php83",
-    "php83Packages.composer",
-    "php83Extensions.pdo",
-    "php83Extensions.pdo_mysql",
-    "php83Extensions.mbstring",
-    "php83Extensions.tokenizer",
-    "php83Extensions.xml",
-    "php83Extensions.ctype",
-    "php83Extensions.fileinfo",
-    "php83Extensions.openssl",
-    "php83Extensions.bcmath",
-    "php83Extensions.gd",
-    "php83Extensions.zip",
-    "php83Extensions.exif",
-    "php83Extensions.intl",
-    "php83Extensions.curl",
-    "php83Extensions.dom",
-    "php83Extensions.simplexml"
-]
+nixPkgs = ["php83", "php83Packages.composer"]
 
 [phases.build]
 cmds = [
-    "composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist",
+    "composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist --ignore-platform-reqs",
     "php artisan config:cache",
     "php artisan route:cache",
     "php artisan view:cache"
 ]
 
 [start]
-# APP_PORT la inyecta Railway automáticamente.
-# Para producción real reemplazar con nginx + php-fpm.
 cmd = "php artisan migrate --force && php artisan storage:link && php artisan serve --host=0.0.0.0 --port=$PORT"
