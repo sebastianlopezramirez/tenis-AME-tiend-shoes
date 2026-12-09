@@ -1,13 +1,16 @@
 [phases.setup]
 nixPkgs = ["php83", "php83Packages.composer"]
 
+[phases.install]
+cmds = [
+    "mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs",
+    "composer install --ignore-platform-reqs --no-scripts"
+]
+
 [phases.build]
 cmds = [
-    "composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist --ignore-platform-reqs",
-    "php artisan config:cache",
-    "php artisan route:cache",
-    "php artisan view:cache"
+    "composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist --ignore-platform-reqs --no-scripts"
 ]
 
 [start]
-cmd = "php artisan migrate --force && php artisan storage:link && php artisan serve --host=0.0.0.0 --port=$PORT"
+cmd = "mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs && php artisan package:discover --ansi && php artisan migrate --force && php artisan storage:link && php artisan serve --host=0.0.0.0 --port=$PORT"
