@@ -55,8 +55,49 @@
 
         form.noValidate = true; // our message instead of the browser bubble
 
+        // Color x size: the sizes shown are only those of the chosen color (each size carries its data-ame-color).
+        var colors = form.querySelectorAll('[name="ame_color"]');
+        var sizeLabels = form.querySelectorAll('.ame-size');
+        var hint = form.querySelector('[data-ame-size-hint]');
+        var colorName = form.querySelector('[data-ame-color-name]');
+
+        if (colors.length) {
+            sizeLabels.forEach(function (label) {
+                label.hidden = true; // they appear when a color is chosen
+            });
+
+            colors.forEach(function (color) {
+                color.addEventListener('change', function () {
+                    colorName.textContent = color.getAttribute('data-label');
+
+                    if (hint) {
+                        hint.hidden = true;
+                    }
+
+                    sizeLabels.forEach(function (label) {
+                        var input = label.querySelector('input');
+                        var belongs = input.getAttribute('data-ame-color') === color.value;
+
+                        label.hidden = !belongs;
+
+                        if (!belongs) {
+                            input.checked = false;
+                        }
+                    });
+                });
+            });
+        }
+
         form.addEventListener('submit', function (event) {
             event.preventDefault();
+
+            var colorInputs = form.querySelectorAll('[name="ame_color"]');
+
+            if (colorInputs.length && !form.querySelector('[name="ame_color"]:checked')) {
+                say('Elige tu color para agregarlo al carrito.');
+                colorInputs[0].focus();
+                return;
+            }
 
             var sizes = form.querySelectorAll('[name="selected_configurable_option"]');
 
@@ -69,6 +110,9 @@
             button.disabled = true;
             say('Agregando…', true);
 
+            var data = new FormData(form);
+            data.delete('ame_color'); // only for choosing sizes on the page; the cart API does not use it
+
             fetch(form.action, {
                 method: 'POST',
                 headers: {
@@ -76,7 +120,7 @@
                     'X-Requested-With': 'XMLHttpRequest',
                     'X-CSRF-TOKEN': csrf ? csrf.content : ''
                 },
-                body: new FormData(form),
+                body: data,
                 credentials: 'same-origin'
             })
                 .then(function (response) {

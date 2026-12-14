@@ -56,6 +56,71 @@ class ProductPage
             ->all();
     }
 
+    /**
+     * Every variant that can be bought now, with its size and, when the model comes in several colors,
+     * its color. Color x size: without choosing both, the cart would get an arbitrary variant.
+     * Ordered by size 35 → 42. A model with a single color gets 'color' => null (nothing to choose).
+     *
+     * @return array<int, array{variant_id: int, label: string, color: array{id: int, label: string, swatch: string}|null}>
+     */
+    public function variants($product): array
+    {
+        if ($product->type !== 'configurable') {
+            return [];
+        }
+
+        $attributes = collect($this->configurableOption->getConfigurationConfig($product)['attributes']);
+        $colorOf = [];
+
+        foreach ($attributes->firstWhere('code', 'color')['options'] ?? [] as $option) {
+            foreach ($option['products'] ?? [] as $variantId) {
+                $colorOf[(int) $variantId] = [
+                    'id' => (int) $option['id'],
+                    'label' => (string) $option['label'],
+                    'swatch' => $this->swatch($option['swatch_value'] ?? null),
+                ];
+            }
+        }
+
+        $variants = [];
+
+        foreach ($attributes->firstWhere('code', 'size')['options'] ?? [] as $option) {
+            foreach ($option['products'] ?? [] as $variantId) {
+                $variants[] = [
+                    'variant_id' => (int) $variantId,
+                    'label' => (string) $option['label'],
+                    'color' => $colorOf[(int) $variantId] ?? null,
+                ];
+            }
+        }
+
+        if (collect($variants)->pluck('color.id')->filter()->unique()->count() < 2) {
+            $variants = array_map(fn (array $variant) => ['color' => null] + $variant, $variants);
+        }
+
+        usort($variants, fn (array $a, array $b) => (float) $a['label'] <=> (float) $b['label']);
+
+        return $variants;
+    }
+
+    /** @return array<int, array{id: int, label: string, swatch: string}> colors the customer can choose (empty = single color) */
+    public function colors($product): array
+    {
+        return collect($this->variants($product))
+            ->pluck('color')
+            ->filter()
+            ->unique('id')
+            ->sortBy('label')
+            ->values()
+            ->all();
+    }
+
+    /** Only a real hex code reaches the style attribute; anything else falls back to a neutral gray. */
+    private function swatch(?string $value): string
+    {
+        return $value && preg_match('/^#[0-9a-f]{3,8}$/i', $value) ? $value : '#cccccc';
+    }
+
     public function description($product): string
     {
         return trim(strip_tags((string) ($product->short_description ?: $product->description)));

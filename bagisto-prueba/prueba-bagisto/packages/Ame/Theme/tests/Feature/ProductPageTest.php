@@ -6,9 +6,13 @@
  */
 
 use Ame\Theme\Tests\Support\StoreProducts;
+use Ame\Theme\View\ProductPage;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\DB;
 use Webkul\Admin\Tests\Concerns\AdminTestBench;
+use Webkul\Attribute\Models\Attribute;
+use Webkul\Attribute\Models\AttributeOption;
+use Webkul\Product\Models\Product;
 
 uses(AdminTestBench::class);
 
@@ -79,6 +83,10 @@ describe('product page', function () {
             ->toMatch('#<span>39</span>#');
     });
 
+    it('does not show the color block when all sizes have the same color', function () {
+        expect($this->html)->not->toContain('ame-colors')->not->toContain('data-ame-color');
+    });
+
     it('tells the customer that the freight is paid on delivery (RF-08)', function () {
         expect($this->html)->toContain('El flete se paga al recibir (Interrapidísimo)');
     });
@@ -92,5 +100,54 @@ describe('product page', function () {
             ->toContain('<form class="ame-product__form" action="'.route('shop.api.checkout.cart.store').'" method="post" data-ame-add-to-cart>')
             ->toContain('<input type="hidden" name="product_id" value="'.$this->af1->id.'">')
             ->toContain('Agregar al carrito');
+    });
+});
+
+describe('product page with several colors (same model, color x size)', function () {
+    beforeEach(function () {
+        StoreProducts::importMini();
+        $this->af1 = StoreProducts::activate($this, StoreProducts::AF1, 230000);
+
+        // Real catalog: the same model in two colors, so color is a second super attribute.
+        $color = Attribute::where('code', 'color')->firstOrFail();
+        $this->colors = AttributeOption::where('attribute_id', $color->id)->orderBy('id')->limit(2)->get();
+
+        DB::table('product_super_attributes')->insert(['product_id' => $this->af1->id, 'attribute_id' => $color->id]);
+
+        foreach ($this->af1->variants->values() as $index => $variant) {
+            $row = DB::table('product_attribute_values')->where('product_id', $variant->id)->where('attribute_id', $color->id);
+            $value = ['integer_value' => $this->colors[$index]->id];
+
+            $row->exists()
+                ? $row->update($value)
+                : DB::table('product_attribute_values')->insert($value + ['product_id' => $variant->id, 'attribute_id' => $color->id, 'unique_id' => $variant->id.'|'.$color->id]);
+        }
+
+        $this->html = $this->get('/'.$this->af1->url_key)->assertOk()->getContent();
+    });
+
+    it('lists each variant with its own color so the customer never gets another one', function () {
+        $variants = app(ProductPage::class)->variants(Product::findOrFail($this->af1->id));
+
+        expect($variants)->toHaveCount(2)
+            ->and(collect($variants)->pluck('color.id')->unique()->all())->toHaveCount(2);
+    });
+
+    it('shows one round swatch per color, with the color name for screen readers', function () {
+        expect($this->html)->toContain('<legend class="ame-colors__legend">Color');
+
+        foreach ($this->colors as $color) {
+            expect($this->html)
+                ->toContain('name="ame_color" value="'.$color->id.'"')
+                ->toContain('<span class="sr-only">'.e($color->label).'</span>');
+        }
+
+        expect($this->html)->toMatch('#class="ame-color__dot" style="--swatch: \#[0-9a-f]{3,8}"#i');
+    });
+
+    it('ties every size to the color it belongs to', function () {
+        foreach ($this->af1->variants->values() as $index => $variant) {
+            expect($this->html)->toContain('value="'.$variant->id.'" data-ame-color="'.$this->colors[$index]->id.'" required>');
+        }
     });
 });

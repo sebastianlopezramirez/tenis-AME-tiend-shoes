@@ -7,7 +7,8 @@
     $page = app(\Ame\Theme\View\ProductPage::class);
     $images = $page->images($product);
     $prices = $page->prices($product);
-    $sizes = $page->sizes($product);
+    $sizes = $page->variants($product);
+    $colors = $page->colors($product);
     $description = $page->description($product);
     $url = route('shop.product_or_category.index', $product->url_key);
 @endphp
@@ -36,13 +37,31 @@
                 <input type="hidden" name="product_id" value="{{ $product->id }}">
                 <input type="hidden" name="quantity" value="1">
 
+                @if ($colors)
+                <fieldset class="ame-colors">
+                    <legend class="ame-colors__legend">Color: <span data-ame-color-name>elige uno</span></legend>
+                    <div class="ame-colors__list">
+                        @foreach ($colors as $color)
+                        <label class="ame-color">
+                            <input type="radio" name="ame_color" value="{{ $color['id'] }}" data-label="{{ $color['label'] }}" required>
+                            <span class="ame-color__dot" style="--swatch: {{ $color['swatch'] }}"></span>
+                            <span class="sr-only">{{ $color['label'] }}</span>
+                        </label>
+                        @endforeach
+                    </div>
+                </fieldset>
+                @endif
+
                 @if ($sizes)
                 <fieldset class="ame-sizes">
                     <legend class="ame-sizes__legend">Talla (CO)</legend>
+                    @if ($colors)
+                    <p class="ame-sizes__hint" data-ame-size-hint>Elige un color para ver las tallas.</p>
+                    @endif
                     <div class="ame-sizes__list">
                         @foreach ($sizes as $size)
                         <label class="ame-size">
-                            <input type="radio" name="selected_configurable_option" value="{{ $size['variant_id'] }}" required>
+                            <input type="radio" name="selected_configurable_option" value="{{ $size['variant_id'] }}"{!! $size['color'] ? ' data-ame-color="'.e($size['color']['id']).'"' : '' !!} required>
                             <span>{{ $size['label'] }}</span>
                         </label>
                         @endforeach
