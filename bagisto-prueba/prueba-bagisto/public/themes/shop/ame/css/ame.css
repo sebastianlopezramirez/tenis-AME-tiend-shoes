@@ -88,6 +88,20 @@ small, .ame-muted { color: var(--text-2); }
 .ame-size input:checked + span { background: var(--btn-add); border-color: var(--btn-add); color: #FFFFFF; }
 .ame-size input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
 
+/* Color x size: round swatches 44 px (touch target), name for screen readers, ring when chosen. */
+.ame-colors { margin: 0; padding: 0; border: 0; }
+.ame-colors__legend { margin-bottom: .5rem; font-weight: 600; }
+.ame-colors__list { display: flex; flex-wrap: wrap; gap: .75rem; }
+.ame-color { position: relative; }
+.ame-color input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.ame-color__dot {
+    display: block; width: 44px; height: 44px; border-radius: 50%;
+    background: var(--swatch); border: 1px solid var(--border); box-shadow: inset 0 0 0 3px var(--card-bg);
+}
+.ame-color input:checked + .ame-color__dot { outline: 2px solid var(--btn-add); outline-offset: 2px; }
+.ame-color input:focus-visible + .ame-color__dot { outline: 3px solid var(--accent); outline-offset: 3px; }
+.ame-sizes__hint { margin: 0; color: var(--text-2); font-size: .9rem; }
+
 .ame-notice {
     display: flex; align-items: center; gap: .6rem; margin: 0; padding: .75rem 1rem;
     border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: var(--radius-sm);
