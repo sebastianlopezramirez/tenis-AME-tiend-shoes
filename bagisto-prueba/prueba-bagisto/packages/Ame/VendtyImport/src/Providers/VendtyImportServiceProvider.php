@@ -7,6 +7,8 @@
 
 namespace Ame\VendtyImport\Providers;
 
+use Ame\VendtyImport\Console\ExportCatalogCommand;
+use Ame\VendtyImport\Console\ImportCatalogCommand;
 use Ame\VendtyImport\Console\ImportVendtyCommand;
 use Illuminate\Support\ServiceProvider;
 
@@ -37,7 +39,11 @@ class VendtyImportServiceProvider extends ServiceProvider
         $this->loadMigrationsFrom(dirname(__DIR__).'/Database/Migrations');
 
         if ($this->app->runningInConsole()) {
-            $this->commands([ImportVendtyCommand::class]);
+            $this->commands([
+                ImportVendtyCommand::class,
+                ExportCatalogCommand::class,
+                ImportCatalogCommand::class,
+            ]);
         }
     }
 }
