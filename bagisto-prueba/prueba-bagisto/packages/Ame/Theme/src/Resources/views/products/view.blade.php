@@ -4,6 +4,7 @@
     HTML completo desde el servidor; "Agregar al carrito" con JS vanilla (T10).
 --}}
 @php
+    $asset = \Ame\Theme\Support\ThemeAsset::class;
     $page = app(\Ame\Theme\View\ProductPage::class);
     $images = $page->images($product);
     $prices = $page->prices($product);
@@ -83,7 +84,7 @@
                     rel="noopener noreferrer"
                 >
                     <img
-                        src="{{ asset('themes/shop/ame/images/badge-envia-talla.png') }}"
+                        src="{{ $asset::url('images/badge-envia-talla.png') }}"
                         alt="Envíanos por WhatsApp la foto de la etiqueta de tu talla"
                         width="140"
                         height="140"
