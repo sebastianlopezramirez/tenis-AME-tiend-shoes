@@ -54,7 +54,7 @@
 
                 @if ($sizes)
                 <fieldset class="ame-sizes">
-                    <legend class="ame-sizes__legend">Talla (CO)</legend>
+                    <legend class="ame-sizes__legend">Talla (EU)</legend>
                     @if ($colors)
                     <p class="ame-sizes__hint" data-ame-size-hint>Elige un color para ver las tallas.</p>
                     @endif
