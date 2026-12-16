@@ -70,6 +70,17 @@
                 </fieldset>
                 @endif
 
+                {{-- Guía de tallas AMÉ: imagen fija, sin modal --}}
+                <div class="ame-size-guide-inline">
+                    <img
+                        src="{{ $asset::url('images/guia-tallas.jpg') }}"
+                        alt="Guía de tallas AMÉ: equivalencias Colombia, USA y Euro para mujer y hombre"
+                        width="1344"
+                        height="756"
+                        loading="lazy"
+                    >
+                </div>
+
                 {{-- Badge: enviar foto de la etiqueta por WhatsApp --}}
                 <a
                     class="ame-size-badge"
@@ -100,17 +111,6 @@
                 <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="7" cy="18" r="1.6" fill="currentColor"/><circle cx="17" cy="18" r="1.6" fill="currentColor"/></svg>
                 <span>El flete se paga al recibir (Interrapidísimo)</span>
             </p>
-
-            {{-- Guía de tallas AMÉ: imagen fija, sin modal --}}
-            <div class="ame-size-guide-inline">
-                <img
-                    src="{{ $asset::url('images/guia-tallas.jpg') }}"
-                    alt="Guía de tallas AMÉ: equivalencias Colombia, USA y Euro para mujer y hombre"
-                    width="1344"
-                    height="756"
-                    loading="lazy"
-                >
-            </div>
 
             @if ($description !== '' && $description !== $product->name)
             <div class="ame-product__description">
