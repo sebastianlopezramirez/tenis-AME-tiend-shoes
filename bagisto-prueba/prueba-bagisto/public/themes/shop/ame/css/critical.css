@@ -68,4 +68,5 @@ h1,h2,h3{font-family:var(--display);font-weight:400;letter-spacing:.04em;line-he
   .ame-header__links a{font-size:1.35rem}
   .ame-header__search{margin-left:auto;width:min(320px,100%)}
   .ame-header__actions{margin-left:0}
+  .ame-header__logo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
 }
