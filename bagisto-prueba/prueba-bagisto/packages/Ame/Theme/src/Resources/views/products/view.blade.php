@@ -92,8 +92,8 @@
                         class="ame-size-badge__img"
                         src="{{ $asset::url('images/badge-envia-talla.png') }}"
                         alt="Etiqueta de ejemplo con tallas US, UK, EUR, cm, BR y CN"
-                        width="160"
-                        height="160"
+                        width="170"
+                        height="170"
                         loading="lazy"
                     >
                     <span class="ame-size-badge__text">
@@ -145,8 +145,8 @@
 .ame-size-badge__img {
     display: block;
     flex-shrink: 0;
-    width: 110px;
-    height: 110px;
+    width: 170px;
+    height: 170px;
     transition: transform .2s;
 }
 .ame-size-badge:hover .ame-size-badge__img { transform: scale(1.04); }
@@ -169,7 +169,7 @@
     color: #c9a84c;
 }
 @media (max-width: 420px) {
-    .ame-size-badge__img { width: 84px; height: 84px; }
+    .ame-size-badge__img { width: 130px; height: 130px; }
 }
 </style>
 </x-ame::layout>
