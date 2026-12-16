@@ -75,6 +75,22 @@
                     ¿Cuál es mi talla?
                 </button>
 
+                {{-- Badge: enviar foto de la etiqueta por WhatsApp --}}
+                <a
+                    class="ame-size-badge"
+                    href="https://wa.me/573017843071?text={{ rawurlencode('Hola AMÉ, les envío la foto de la etiqueta de mi talla:') }}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    <img
+                        src="{{ asset('themes/shop/ame/images/badge-envia-talla.png') }}"
+                        alt="Envíanos por WhatsApp la foto de la etiqueta de tu talla"
+                        width="140"
+                        height="140"
+                        loading="lazy"
+                    >
+                </a>
+
                 <button class="ame-btn ame-btn--block" type="submit">Agregar al carrito</button>
                 <p class="ame-product__msg" role="status" aria-live="polite" data-ame-cart-msg></p>
             </form>
@@ -260,5 +276,16 @@
     margin: 0;
 }
 .ame-sg__s { color: #c9a84c; }
+
+/* Badge: enviar foto de la etiqueta por WhatsApp */
+.ame-size-badge {
+    display: inline-block;
+    margin: 0 0 1rem;
+}
+.ame-size-badge img {
+    display: block;
+    transition: transform .2s;
+}
+.ame-size-badge:hover img { transform: scale(1.04); }
 </style>
 </x-ame::layout>
