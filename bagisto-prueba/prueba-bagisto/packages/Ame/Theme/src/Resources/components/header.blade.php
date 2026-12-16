@@ -21,6 +21,7 @@
                 @foreach ($nav->categories() as $category)
                 <li><a href="{{ $category['url'] }}">{{ $category['name'] }}</a></li>
                 @endforeach
+                <li><a href="{{ route('shop.cms.page', ['slug' => 'about-us']) }}">Quiénes Somos</a></li>
             </ul>
 
             <form class="ame-header__search" role="search" action="{{ route('shop.search.index') }}" method="get">
