@@ -84,12 +84,18 @@
                     rel="noopener noreferrer"
                 >
                     <img
+                        class="ame-size-badge__img"
                         src="{{ $asset::url('images/badge-envia-talla.png') }}"
-                        alt="Envíanos por WhatsApp la foto de la etiqueta de tu talla"
-                        width="140"
-                        height="140"
+                        alt="Etiqueta de ejemplo con tallas US, UK, EUR, cm, BR y CN"
+                        width="160"
+                        height="160"
                         loading="lazy"
                     >
+                    <span class="ame-size-badge__text">
+                        <strong>¿No sabes tu talla?</strong>
+                        Toma una foto de la etiqueta de tus tenis y envíanosla por WhatsApp.
+                        <span class="ame-size-badge__cta">Dale clic aquí →</span>
+                    </span>
                 </a>
 
                 <button class="ame-btn ame-btn--block" type="submit">Agregar al carrito</button>
@@ -280,13 +286,40 @@
 
 /* Badge: enviar foto de la etiqueta por WhatsApp */
 .ame-size-badge {
-    display: inline-block;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
     margin: 0 0 1rem;
+    text-decoration: none;
 }
-.ame-size-badge img {
+.ame-size-badge__img {
     display: block;
+    flex-shrink: 0;
+    width: 110px;
+    height: 110px;
     transition: transform .2s;
 }
-.ame-size-badge:hover img { transform: scale(1.04); }
+.ame-size-badge:hover .ame-size-badge__img { transform: scale(1.04); }
+.ame-size-badge__text {
+    display: block;
+    font-size: .9rem;
+    line-height: 1.4;
+    color: #555;
+}
+.ame-size-badge__text strong {
+    display: block;
+    font-size: .95rem;
+    margin-bottom: .2rem;
+    color: #1a1a1a;
+}
+.ame-size-badge__cta {
+    display: inline-block;
+    margin-top: .3rem;
+    font-weight: 700;
+    color: #c9a84c;
+}
+@media (max-width: 420px) {
+    .ame-size-badge__img { width: 84px; height: 84px; }
+}
 </style>
 </x-ame::layout>
